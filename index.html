@@ -36,7 +36,7 @@
   <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <!-- entrance animation: once per session; skipped for reduced motion and deep links -->
   <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("intro")&&!location.hash)document.documentElement.classList.add("intro-on")}catch(e){}</script>
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=15" />
 
 </head>
 <body>
@@ -44,7 +44,7 @@
     <video class="mv" muted playsinline preload="auto" aria-hidden="true"></video>
     <button type="button" class="intro-skip">Skip intro</button>
   </div>
-  <div class="sweep" id="sweep" aria-hidden="true"></div>
+  <div class="sweep" id="sweep" aria-hidden="true"><span></span></div>
   <a class="skip" href="#main">Skip to content</a>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 
@@ -121,6 +121,7 @@
           <p class="meds-foot muted">CNN on FER2013 + ESP32/MAX30102 vitals → Flutter + Supabase. <a href="#meds">Read the case study</a></p>
         </aside>
       </div>
+      <button class="mo-toggle hero-mo" type="button" data-motion-toggle>Pause animation</button>
       <a class="scroll-hint" href="#about" aria-label="Scroll to About"><span></span></a>
     </section>
 
@@ -249,6 +250,7 @@
 
       <figure class="flow reveal">
         <video class="mv" data-motion="meds" data-still muted loop playsinline preload="none" aria-hidden="true"></video>
+        <button class="mo-toggle" type="button" data-motion-toggle>Pause animation</button>
         <figcaption class="muted small">Simulated data flow: ESP32 sensor → Flutter app → on-device TFLite model → Supabase → Edge Functions → Claude API → back to the app.</figcaption>
       </figure>
 
@@ -395,8 +397,8 @@
             </span>
           </fieldset>
           <label>Name <input type="text" name="name" required maxlength="40" autocomplete="name" /></label>
-          <label><span>Role <span class="muted">(optional)</span></span><input type="text" name="role" maxlength="60" placeholder="e.g. Recruiter at …" /></label>
-          <label>Comment <textarea name="comment" required minlength="5" maxlength="500" rows="4"></textarea></label>
+          <label><span>Role <span class="muted">(optional)</span></span><input type="text" name="role" maxlength="60" autocomplete="organization-title" placeholder="e.g. Recruiter at …" /></label>
+          <label>Comment <textarea name="comment" required minlength="5" maxlength="500" rows="4" autocomplete="off"></textarea></label>
           <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button class="btn primary" type="submit">Send review</button>
           <p class="small rv-msg" id="rvMsg" role="status"></p>
@@ -485,7 +487,7 @@
     <!-- [html-validate-disable-next wcag/h32 -- single-field command line, submitted with Enter] -->
     <form class="term-in mono" id="termForm" autocomplete="off">
       <label for="termInput" class="prompt">$</label>
-      <input type="text" id="termInput" spellcheck="false" autocapitalize="off" aria-label="Command" />
+      <input type="text" id="termInput" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Command" />
     </form>
   </dialog>
 
@@ -494,9 +496,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous" defer></script>
-  <script src="js/intro.js?v=3" defer></script>
-  <script src="js/loops.js?v=3" defer></script>
-  <script src="js/script.js?v=10" defer></script>
-  <script src="js/motion.js?v=8" defer></script>
+  <script src="js/intro.js?v=4" defer></script>
+  <script src="js/loops.js?v=5" defer></script>
+  <script src="js/script.js?v=12" defer></script>
+  <script src="js/motion.js?v=9" defer></script>
 </body>
 </html>

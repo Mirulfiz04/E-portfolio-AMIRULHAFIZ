@@ -3,11 +3,26 @@
 // theme's poster image (assets/motion/<name>-poster-<theme>.png), which reduced-motion visitors see.
 (() => {
   const root = document.documentElement;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // data saver counts like reduced motion: no autoplaying video, the MEDS figure shows its poster only
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData === true;
   const vids = [...document.querySelectorAll("video[data-motion]")];
   if (!vids.length) return;
   const url = (v) => `assets/motion/${v.dataset.motion}-${v.dataset.t}.mp4?v=2`;
-  const play = (v) => { if (!reduce && v.dataset.on) v.play().catch(() => {}); };
+  let held = false; // the visitor pressed "Pause animation"
+  const play = (v) => { if (!reduce && !held && v.dataset.on) v.play().catch(() => {}); };
+  // fade the hero loop in once its first frame is really on screen, instead of popping in
+  vids.forEach((v) => v.addEventListener("playing", () => v.classList.add("on"), { once: true }));
+
+  // the loops autoplay for longer than 5 s next to other content, so they need a pause control
+  const toggles = [...document.querySelectorAll("[data-motion-toggle]")];
+  toggles.forEach((b) => {
+    b.hidden = reduce; // reduced motion and data saver autoplay nothing, so there is nothing to pause
+    b.addEventListener("click", () => {
+      held = !held;
+      toggles.forEach((x) => { x.textContent = held ? "Play animation" : "Pause animation"; });
+      vids.forEach((v) => (held ? v.pause() : play(v)));
+    });
+  });
 
   // follow the theme: only the active theme's file is ever fetched
   const sync = () => {

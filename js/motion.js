@@ -24,13 +24,18 @@
     // in-page links: a short gradient wipe covers the page while it jumps to the section
     const sweep = document.getElementById("sweep");
     let sweepTl = null;
-    const jump = (t, plain) => {
+    const jump = (t, plain, label = "") => {
       if (plain || !sweep || !window.gsap || sweepTl?.isActive()) return lenis.scrollTo(t, { offset: -80, immediate: !plain });
+      const name = sweep.firstElementChild;
       sweepTl = gsap.timeline()
         .set(sweep, { display: "block", yPercent: 100 })
-        .to(sweep, { yPercent: 0, duration: 0.35, ease: "power3.in" })
+        .add(() => { name.textContent = label; })
+        .set(name, { opacity: 0, y: 14 })
+        .to(sweep, { yPercent: 0, duration: 0.32, ease: "power3.in" })
+        .to(name, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, "-=0.08") // the section's name lands as the panel covers the page
         .add(() => lenis.scrollTo(t, { offset: -80, immediate: true }))
-        .to(sweep, { yPercent: -100, duration: 0.45, ease: "power3.out" })
+        .to(name, { opacity: 0, y: -10, duration: 0.2, ease: "power1.in" }, "+=0.12")
+        .to(sweep, { yPercent: -100, duration: 0.42, ease: "power3.out" }, "-=0.08")
         .set(sweep, { display: "none" });
     };
     document.addEventListener("click", (e) => {
@@ -40,7 +45,7 @@
       if (!t) return;
       e.preventDefault();
       history.pushState(null, "", a.getAttribute("href"));
-      jump(t, a.classList.contains("skip")); // the keyboard "Skip to content" link glides without the wipe
+      jump(t, a.classList.contains("skip"), a.textContent.trim().slice(0, 28)); // the keyboard "Skip to content" link glides without the wipe
     });
   }
 
