@@ -1021,13 +1021,15 @@ $('#arch .node[data-k="sensor"]').classList.add("on");
 let piping = false;
 $("#runPipe").addEventListener("click", async () => {
   if (piping) return; piping = true;
-  const jobs = $$("#pipe .job"), btn = $("#runPipe");
+  const jobs = $$("#pipe .job"), btn = $("#runPipe"), pipe = $("#pipe"), cdStage = pipe.lastElementChild;
   jobs.forEach((j) => j.className = j.className.replace(/ ?(run|ok)/g, ""));
+  pipe.classList.remove("ci-done"); cdStage.classList.add("locked"); // CD waits for CI
   btn.disabled = true; btn.textContent = "Running…";
   const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
   const ci = jobs.filter((j) => !/apk|deploy/.test(j.dataset.job)), cd = jobs.filter((j) => /apk|deploy/.test(j.dataset.job));
   ci.forEach((j) => j.classList.add("run"));
   for (const j of ci) { await wait(450 + Math.random() * 500); j.classList.replace("run", "ok"); }
+  pipe.classList.add("ci-done"); cdStage.classList.remove("locked"); await wait(600); // CI is green: the arrow nudges and CD unlocks
   cd.forEach((j) => j.classList.add("run"));
   for (const j of cd) { await wait(700); j.classList.replace("run", "ok"); }
   btn.disabled = false; btn.textContent = "✓ Shipped · run again";
