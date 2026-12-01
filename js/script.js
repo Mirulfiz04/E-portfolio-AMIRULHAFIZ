@@ -221,7 +221,7 @@ const projects = [
     tags: ["C++", "MySQL", "SQL", "Data modelling"],
     links: [
       { label: "GitHub", href: "https://github.com/Mirulfiz04/Event-Management-System-workshop1" },
-      { label: "Report (PDF)", href: "assets/reports/Final Report AMIRUL HAFIZ BIN ANUAR B032310657.pdf" }
+      { label: "Report (PDF)", href: "assets/reports/event-management-system-report.pdf" }
     ]
   }
 ];
@@ -431,8 +431,9 @@ list.innerHTML = projects.map((p) => `
   </article>`).join("");
 observeReveals($$(".reveal"));
 
-$$(".filters .chip").forEach((chip) => chip.addEventListener("click", () => {
-  $$(".filters .chip").forEach((c) => c.setAttribute("aria-pressed", c === chip));
+// .proj-head only: other chip groups (the guestbook sort, the lesson themes) also sit in a .filters box and must not hide projects
+$$(".proj-head .chip").forEach((chip) => chip.addEventListener("click", () => {
+  $$(".proj-head .chip").forEach((c) => c.setAttribute("aria-pressed", c === chip));
   const f = chip.dataset.filter;
   const apply = () => $$(".p-card").forEach((card) => { card.hidden = f !== "all" && !card.dataset.cats.includes(f); card.classList.add("in"); });
   vt(apply);
@@ -529,7 +530,7 @@ document.addEventListener("keydown", (e) => {
 const term = $("#term"), out = $("#termOut"), input = $("#termInput");
 const hist = []; let hIdx = 0;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-function print(html, cls = "") { const d = document.createElement("div"); if (cls) d.className = cls; d.innerHTML = html; out.append(d); out.scrollTop = out.scrollHeight; }
+function termPrint(html, cls = "") { const d = document.createElement("div"); if (cls) d.className = cls; d.innerHTML = html; out.append(d); out.scrollTop = out.scrollHeight; }
 const cmds = {
   help: () => `Commands:
   <span class="c">whoami</span>       short intro
@@ -576,17 +577,17 @@ linkedin  <a href="https://www.linkedin.com/in/mirulfiz040428/" target="_blank" 
 };
 async function run(raw) {
   const line = raw.trim();
-  print(`<span class="c">$</span> ${esc(line)}`);
+  termPrint(`<span class="c">$</span> ${esc(line)}`);
   if (!line) return;
   hist.push(line); hIdx = hist.length;
   const [name, ...rest] = line.split(/\s+/);
   const fn = Object.hasOwn(cmds, name.toLowerCase()) && cmds[name.toLowerCase()];
   const res = fn ? await fn(rest.join(" ").toLowerCase()) : `${esc(name)}: command not found. Type <span class="c">help</span>.`;
-  if (res) print(res);
+  if (res) termPrint(res);
 }
 function openTerm() {
   if (!out.childElementCount) {
-    print(`Welcome to amirul.sh v2.0. Type <span class="c">help</span> to see what I can do.`, "d");
+    termPrint(`Welcome to amirul.sh v2.0. Type <span class="c">help</span> to see what I can do.`, "d");
   }
   term.showModal();
   input.focus();
@@ -635,7 +636,7 @@ addEventListener("beforeprint", () => $$(".reveal").forEach((el) => el.classList
 function printCV() {
   $$("dialog[open]").forEach((d) => d.close());
   toast("Choose “Save as PDF” in the print dialog");
-  setTimeout(() => print(), 300);
+  setTimeout(() => window.print(), 300);
 }
 $$("[data-print-cv]").forEach((b) => b.addEventListener("click", printCV));
 
@@ -699,11 +700,18 @@ $$(".ev").forEach((ev) => {
 /* ---------- Proof folders: click one to spill its evidence out ---------- */
 const momentIdx = (name) => moments.findIndex((m) => m.src.endsWith(`/${name}.jpg`));
 const folders = [
-  { k: "awards", icon: "🏆", name: "Awards & certificates", items: ["deans-award-cert", "workshop2-award", "w2-award", "deans-award-day", "2"] },
+  { k: "awards", icon: "🏆", name: "Awards & certificates", items: ["deans-award-cert", "workshop2-award", "w2-award", "deans-award-day", "2",
+    { label: "Gold Award, FTMK Workshop II (iPetro)", sub: "PDF · 0.8 MB", href: "assets/proof/gold-award-ipetro.pdf" },
+    { label: "ISIRA 2026 participant certificate", sub: "PDF · 0.7 MB", href: "assets/proof/isira-2026-participant-certificate.pdf" },
+    { label: "Facilitator certificate, CIIP 2026 (JPN Negeri Sembilan)", sub: "Image · 0.1 MB", href: "assets/proof/sijil-penghargaan-fasilitator.jpg" }] },
   { k: "events", icon: "📸", name: "Teaching & events", items: ["cip2026-workshop", "cip2026-mentoring", "cip2026-school-visit", "arduino2026-workshop", "arduino2026-prize", "cip2026-donation"] },
   { k: "reports", icon: "📄", name: "Reports & posters", items: ["w2-poster",
+    { label: "MEDS design paper, ISIRA 2026", sub: "PDF · 0.5 MB", href: "assets/proof/isira-meds-design-paper.pdf" },
+    { label: "MEDS app: Insights screen", sub: "Screenshot", href: "assets/proof/meds-insights.png" },
+    { label: "MEDS app: Emotion analytics", sub: "Screenshot", href: "assets/proof/meds-emotion-analytics.png" },
+    { label: "MEDS app: Session details", sub: "Screenshot", href: "assets/proof/meds-session-details.png" },
     { label: "FarmIntel report", sub: "PDF · 3.5 MB", href: "assets/reports/FarmIntel-Fruit & Vegetable Disease Detector Group 28.pdf" },
-    { label: "Event Management System report", sub: "PDF · 1.6 MB", href: "assets/reports/Final Report AMIRUL HAFIZ BIN ANUAR B032310657.pdf" }] }
+    { label: "Event Management System report", sub: "PDF · 1.6 MB", href: "assets/reports/event-management-system-report.pdf" }] }
 ];
 $("#folders").innerHTML = folders.map((f) => {
   const peek = f.items.filter((x) => typeof x === "string").slice(0, 2).map((n) => `<img src="${moments[momentIdx(n)].src}" alt="" loading="lazy" />`).join("");
@@ -781,22 +789,64 @@ fillTimeline();
 
 /* ---------- Skills: tap one to see where it was used ---------- */
 const skillInfo = $("#skillInfo");
-$$(".skill-group li").forEach((li) => {
+const skillLis = $$(".skill-group li");
+const tappedSkills = new Set();
+// sparkles + a boing from the pill you picked. Particles live in a page-sized, clipped layer so they scroll with the page and never add a sideways scrollbar.
+function burst(el, color) {
+  if (reduceMotion || !el.animate) return;
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2 + scrollX, cy = r.top + r.height / 2 + scrollY;
+  const layer = document.createElement("div");
+  layer.setAttribute("aria-hidden", "true");
+  layer.style.cssText = `position:absolute;left:0;top:0;width:100%;height:${document.documentElement.scrollHeight}px;overflow:hidden;pointer-events:none;z-index:96`;
+  const palette = [color, "#ffb547", "#ff5f8a", "#00d4a8"];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement("span"), c = palette[i % palette.length], star = i % 3 === 0;
+    const a = (Math.PI * 2 * i) / 18 + Math.random() * 0.4, d = 48 + Math.random() * 56;
+    if (star) p.textContent = "✦";
+    p.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;color:${c};font-size:22px;line-height:1;${star ? "" : `width:9px;height:9px;border-radius:50%;background:${c};`}`;
+    layer.append(p);
+    p.animate([
+      { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(0.2) rotate(180deg)`, opacity: 0 }
+    ], { duration: 550 + Math.random() * 300, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", fill: "forwards" });
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 1000);
+  el.animate([{ transform: "scale(1)" }, { transform: "scale(1.15) rotate(-4deg)" }, { transform: "scale(0.97)" }, { transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+}
+const skillShow = new Map();
+$$(".skill-group ul").forEach((ul) => [...ul.children].forEach((li, n) => li.style.setProperty("--n", n)));
+skillLis.forEach((li) => {
   li.tabIndex = 0;
   li.setAttribute("role", "button");
-  const show = () => {
+  const show = (fromRoll = false) => {
     $$(".skill-group li.on").forEach((x) => x.classList.remove("on"));
     li.classList.add("on");
     const alias = { SQL: "SQL / MySQL / PostgreSQL", "Tailwind CSS": "Tailwind" };
     const terms = (alias[li.textContent] || li.textContent).split(" / ").map((t) => new RegExp(`(^|[^\\w])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\w]|$)`, "i"));
     const used = projects.filter((p) => terms.some((re) => re.test([p.title, p.blurb, ...p.tags].join(" | "))));
-    skillInfo.innerHTML = used.length
+    const ico = li.querySelector("img"), color = getComputedStyle(li.closest(".skill-group")).getPropertyValue("--g").trim() || "#00d4a8";
+    skillInfo.style.setProperty("--g", color);
+    skillInfo.innerHTML = `<span class="si-ico">${ico ? `<img src="${ico.getAttribute("src")}" alt="" width="30" height="30" />` : ""}</span><span>${used.length
       ? `<b>${esc(li.textContent)}</b> shows up in ${used.length} project${used.length > 1 ? "s" : ""}: ${used.map((p) => `<a href="#projects" data-open-project="${p.id}">${p.title}</a>`).join(" · ")}`
-      : `<b>${esc(li.textContent)}</b> comes from my work and teaching, not a listed project. <a href="#experience">See my experience →</a>`;
-    skillInfo.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); // on phones the answer sits below all groups
+      : `<b>${esc(li.textContent)}</b> comes from my work and teaching, not a listed project. <a href="#experience">See my experience →</a>`}</span>`;
+    if (!reduceMotion) skillInfo.animate([{ opacity: 0.3, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 350, easing: "ease-out" });
+    burst(li, color);
+    tappedSkills.add(li.textContent);
+    if (tappedSkills.size >= 5) unlock("toolbox");
+    if (fromRoll) toast(`🎲 ${li.textContent}: ${used.length ? `in ${used.length} project${used.length > 1 ? "s" : ""}` : "from my work and teaching"}`);
+    else skillInfo.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); // on phones the answer sits below all groups
   };
-  li.addEventListener("click", show);
+  skillShow.set(li, show);
+  li.addEventListener("click", () => show());
   li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } });
+});
+// 🎲 pick a random skill (never the one already open), bring it into view and show it
+$("#skillRoll")?.addEventListener("click", () => {
+  const pool = skillLis.filter((x) => !x.classList.contains("on"));
+  const pick = pool[(Math.random() * pool.length) | 0];
+  pick.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+  skillShow.get(pick)(true);
 });
 
 /* ---------- Live GitHub activity (public API, cached per session) ---------- */
@@ -806,10 +856,13 @@ const ago = (d) => {
 };
 const langColor = { Dart: "#00b4ab", TypeScript: "#3178c6", PHP: "#777bb4", Java: "#b07219", CSS: "#663399", Python: "#3572a5", JavaScript: "#f1e05a" };
 let repos = [];
+const isRepo = (r) => r && typeof r.name === "string" && /^https:\/\/github\.com\//.test(r.html_url)
+  && typeof r.pushed_at === "string" && (r.language == null || typeof r.language === "string");
 async function loadRepos() {
   try {
-    const cached = sessionStorage.getItem("gh-repos");
-    if (cached) return JSON.parse(cached);
+    // only trust a cached list that has exactly the shape we stored; anything else (edited, truncated, old format) is refetched
+    const cached = JSON.parse(sessionStorage.getItem("gh-repos"));
+    if (Array.isArray(cached) && cached.every(isRepo)) return cached;
   } catch (e) {}
   const res = await fetch("https://api.github.com/users/Mirulfiz04/repos?sort=pushed&per_page=30");
   if (!res.ok) throw new Error(res.status);
@@ -827,9 +880,9 @@ new IntersectionObserver(async ([e], obs) => {
   try {
     repos = await loadRepos();
     if (!repos.length) return;
-    $("#ghList").innerHTML = repos.map((r) => `<li><a href="${r.html_url}" target="_blank" rel="noopener">
+    $("#ghList").innerHTML = repos.map((r) => `<li><a href="${esc(r.html_url)}" target="_blank" rel="noopener">
       <b>${esc(r.name)}</b>
-      <span class="gh-meta">${r.language ? `<i style="background:${langColor[r.language] || "var(--muted)"}"></i>${r.language} · ` : ""}updated ${ago(r.pushed_at)}</span></a></li>`).join("");
+      <span class="gh-meta">${r.language ? `<i style="background:${langColor[r.language] || "var(--muted)"}"></i>${esc(r.language)} · ` : ""}updated ${ago(r.pushed_at)}</span></a></li>`).join("");
     $("#ghActivity").hidden = false;
     $("#ghActivity").classList.add("in");
   } catch (err) { /* API down or rate-limited: the section just stays hidden */ }
@@ -841,7 +894,7 @@ Object.assign(cmds, {
   resume: () => cmds.cv(),
   github: async () => {
     try { repos = repos.length ? repos : await loadRepos(); } catch { return `Couldn’t reach GitHub. Visit <a href="https://github.com/Mirulfiz04" target="_blank" rel="noopener">github.com/Mirulfiz04</a>`; }
-    return repos.map((r) => `<span class="c">${esc(r.name).padEnd(36)}</span> ${(r.language || "").padEnd(11)} <span class="d">${ago(r.pushed_at)}</span>`).join("\n");
+    return repos.map((r) => `<span class="c">${esc(r.name).padEnd(36)}</span> ${esc(r.language || "").padEnd(11)} <span class="d">${ago(r.pushed_at)}</span>`).join("\n");
   }
 });
 
@@ -859,7 +912,8 @@ const badges = {
   quiz: ["🎯", "Top fan", "Got 4/4 in the quiz"],
   review: ["✍️", "Critic", "Sent a review"],
   proof: ["🗂️", "Fact checker", "Opened a proof folder"],
-  desk: ["🖐️", "Tidy desk", "Spread the photos on the desk"]
+  desk: ["🖐️", "Tidy desk", "Spread the photos on the desk"],
+  toolbox: ["🧰", "Toolbox tourist", "Tapped 5 different skills"]
 };
 let got = [];
 try { got = JSON.parse(localStorage.getItem("badges") || "[]").filter((k) => badges[k]); } catch (e) {}
@@ -887,6 +941,7 @@ $$("[data-open-term]").forEach((b) => b.addEventListener("click", () => unlock("
 helloEl.addEventListener("click", () => unlock("polyglot"));
 new MutationObserver(() => { if (term.open) unlock("terminal"); }).observe(term, { attributes: true, attributeFilter: ["open"] });
 const _confetti = confetti;
+// eslint-disable-next-line no-func-assign -- intentional: wrap confetti so every easter egg also unlocks the badge
 confetti = function () { unlock("secret"); _confetti(); };
 
 /* ---------- MEDS case study: tabs ---------- */
@@ -1025,7 +1080,9 @@ rvForm.addEventListener("submit", async (e) => {
   if (!FORMSPREE_ID) {
     const body = `Rating: ${f.get("rating")}/5\nName: ${f.get("name")}\nRole: ${f.get("role")}\n\n${f.get("comment")}`;
     location.href = `mailto:${REVIEW_TO}?subject=${encodeURIComponent("Portfolio review")}&body=${encodeURIComponent(body)}`;
-    return done();
+    // nothing has been sent yet: the visitor still has to press send in their email app, so keep their text and claim no success
+    rvMsg.textContent = `An email draft to ${REVIEW_TO} should have opened. Press send there to deliver your review. Nothing has been sent yet, and your text is still here.`;
+    return;
   }
   const btn = rvForm.querySelector("[type=submit]");
   btn.disabled = true; rvMsg.textContent = "Sending…";

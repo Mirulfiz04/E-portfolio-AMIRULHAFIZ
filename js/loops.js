@@ -1,5 +1,6 @@
 // Looping motion videos (hero background, MEDS data flow): theme-aware, lazy and visibility-aware.
-// Markup: <video class="mv" data-motion="hero|meds" data-poster="meds-poster"> in index.html.
+// Markup: <video class="mv" data-motion="hero|meds" [data-still]> in index.html; data-still adds the
+// theme's poster image (assets/motion/<name>-poster-<theme>.png), which reduced-motion visitors see.
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -15,7 +16,7 @@
       v.dataset.mv = t;
       if (v.dataset.t === t) return;
       v.dataset.t = t;
-      if (v.dataset.poster) v.poster = `assets/motion/${v.dataset.poster}-${t}.png`;
+      if ("still" in v.dataset) v.poster = `assets/motion/${v.dataset.motion}-poster-${t}.png`;
       if (v.dataset.loaded) { v.src = url(v); play(v); }
     });
   };
