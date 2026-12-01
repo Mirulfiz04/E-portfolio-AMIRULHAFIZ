@@ -105,6 +105,10 @@
   gsap.from(".cs-stats li", { scale: 0.6, opacity: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.08,
     scrollTrigger: { trigger: ".cs-stats", start: "top 88%" } });
 
+  /* ---------- Polaroids "develop": blurry and grey at first, then sharpen as the strip scrolls into view ---------- */
+  gsap.from(".moment img", { filter: "blur(7px) grayscale(1) brightness(1.4)", opacity: 0.5, duration: 1.4, ease: "power2.out", stagger: 0.1, clearProps: "filter,opacity",
+    scrollTrigger: { trigger: "#momentList", start: "top 85%" } });
+
   /* ---------- Portrait parallax ---------- */
   if (document.querySelector("#about .photo")) gsap.fromTo("#about .photo", { y: 40 }, { y: -40, ease: "none", scrollTrigger: { trigger: "#about", scrub: true } });
 })();

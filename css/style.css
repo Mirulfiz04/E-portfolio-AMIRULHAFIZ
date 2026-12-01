@@ -289,7 +289,17 @@ kbd { font: 600 0.75rem var(--mono); padding: 1px 6px; border: 1px solid var(--b
 /* ===== Dialogs ===== */
 dialog { color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 0; box-shadow: var(--shadow); }
 dialog::backdrop { background: rgba(5, 8, 12, 0.6); backdrop-filter: blur(4px); }
-dialog[open] { animation: rise 0.35s var(--ease); }
+/* Every dialog eases in and out. Transitions (not keyframes) so closing animates too: display and overlay are
+   transitioned as discrete values, which keeps the dialog on screen until the exit finishes.
+   Browsers without @starting-style / allow-discrete just open and close instantly, as before. */
+dialog { opacity: 0; transform: translateY(16px) scale(0.98); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), overlay 0.3s allow-discrete, display 0.3s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+dialog::backdrop { opacity: 0; transition: opacity 0.3s var(--ease), overlay 0.3s allow-discrete, display 0.3s allow-discrete; }
+dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  dialog[open] { opacity: 0; transform: translateY(16px) scale(0.98); }
+  dialog[open]::backdrop { opacity: 0; }
+}
 @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
 .modal { width: min(760px, 100% - 32px); max-height: 88vh; background: var(--bg-2); }
 .modal .close { position: absolute; top: 12px; right: 12px; z-index: 2; background: var(--bg); }
@@ -408,7 +418,9 @@ h2 .w > span { display: inline-block; transform-origin: left bottom; }
 .badge-list li.got:nth-child(even) { --r: 3deg; }
 .badge-list li.got b { text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); font-size: 0.78rem; }
 @keyframes stamp { from { transform: scale(1.6) rotate(-14deg); opacity: 0; } }
-.lightbox { width: min(1000px, 100% - 32px); background: var(--bg-2); }
+/* the photo grows out of the thumbnail you clicked (js/script.js), so the box itself only fades and must not clip it */
+.lightbox, .lightbox[open] { width: min(1000px, 100% - 32px); background: var(--bg-2); transform: none; overflow: visible; }
+@starting-style { .lightbox[open] { transform: none; } }
 .lightbox img { width: 100%; max-height: 78vh; object-fit: contain; background: #000; cursor: zoom-out; }
 .lightbox p { margin: 0; padding: 12px 18px; color: var(--muted); }
 .lightbox .close { position: absolute; top: 10px; right: 10px; background: var(--bg); }

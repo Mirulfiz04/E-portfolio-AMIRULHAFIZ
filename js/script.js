@@ -669,20 +669,40 @@ addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX
 addEventListener("pointerup", () => setTimeout(() => (drag = null), 0));
 const lb = $("#lightbox");
 let lbI = 0;
-function showMoment(i) {
+const easeOut = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+const calm = reduceMotion || !("animate" in HTMLElement.prototype);
+function showMoment(i, dir = 0) {
   lbI = (i + moments.length) % moments.length;
   const m = moments[lbI];
   $("#lbImg").src = m.src; $("#lbImg").alt = m.alt;
   $("#lbCap").textContent = `${m.cap}${m.date ? ` · ${m.date}` : ""}  (${lbI + 1}/${moments.length})`;
+  if (dir && lb.open && !calm) { // previous / next: the new photo slides in from the side it came from
+    $("#lbImg").animate([{ opacity: 0, transform: `translateX(${dir * 48}px)` }, { opacity: 1, transform: "none" }], { duration: 320, easing: easeOut });
+    $("#lbCap").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 80, easing: "ease-out", fill: "backwards" });
+  }
+}
+// Open the lightbox with the photo growing out of the thumbnail that was clicked (a FLIP: measure both boxes, animate between them).
+function openMoment(i, from) {
+  showMoment(i); lb.showModal(); unlock("photo");
+  if (!from || calm) return;
+  const start = from.getBoundingClientRect(), img = $("#lbImg");
+  const fly = () => {
+    const end = img.getBoundingClientRect();
+    if (!end.width || !start.width) return;
+    const dx = start.left + start.width / 2 - (end.left + end.width / 2), dy = start.top + start.height / 2 - (end.top + end.height / 2);
+    img.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${start.width / end.width})`, opacity: 0.6 }, { transform: "none", opacity: 1 }], { duration: 480, easing: easeOut });
+    $("#lbCap").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: 220, easing: easeOut, fill: "backwards" });
+  };
+  img.complete && img.naturalWidth ? fly() : img.addEventListener("load", fly, { once: true }); // size is only known once the photo has loaded
 }
 strip.addEventListener("click", (e) => {
   const b = e.target.closest(".moment");
   if (!b || drag?.moved) return;
-  showMoment(+b.dataset.i); lb.showModal(); unlock("photo");
+  openMoment(+b.dataset.i, b.querySelector("img"));
 });
-$("#lbPrev").addEventListener("click", () => showMoment(lbI - 1));
-$("#lbNext").addEventListener("click", () => showMoment(lbI + 1));
-lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") showMoment(lbI - 1); if (e.key === "ArrowRight") showMoment(lbI + 1); });
+$("#lbPrev").addEventListener("click", () => showMoment(lbI - 1, -1));
+$("#lbNext").addEventListener("click", () => showMoment(lbI + 1, 1));
+lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") showMoment(lbI - 1, -1); if (e.key === "ArrowRight") showMoment(lbI + 1, 1); });
 lb.addEventListener("click", (e) => { if (e.target === lb || e.target.id === "lbImg") lb.close(); });
 
 /* ---------- Evidence thumbnails on experience cards (open the same lightbox) ---------- */
@@ -693,7 +713,7 @@ $$(".ev").forEach((ev) => {
   }).join("");
   ev.addEventListener("click", (e) => {
     const b = e.target.closest(".ev-thumb");
-    if (b) { showMoment(+b.dataset.i); lb.showModal(); unlock("photo"); }
+    if (b) openMoment(+b.dataset.i, b.querySelector("img"));
   });
 });
 
@@ -737,7 +757,7 @@ $("#folders").addEventListener("click", (e) => {
 });
 foldBody.addEventListener("click", (e) => {
   const b = e.target.closest(".f-item");
-  if (b) { showMoment(+b.dataset.i); lb.showModal(); unlock("photo"); }
+  if (b) openMoment(+b.dataset.i, b.querySelector("img"));
 });
 
 /* ---------- Moments desk mode: spread the polaroids out and drag them around ---------- */
