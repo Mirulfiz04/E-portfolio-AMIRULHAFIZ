@@ -392,6 +392,7 @@ dialog[open]::backdrop { opacity: 1; }
 }
 .folder:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
 .fold-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-top: 22px; }
+.fold-body[hidden] { display: none; } /* display:grid above would otherwise beat the hidden attribute and leave a blank gap after closing */
 .f-item, .f-doc { display: grid; gap: 8px; align-content: start; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); color: var(--text); font: 0.82rem/1.35 var(--font); text-align: left; text-decoration: none; cursor: zoom-in; animation: spill 0.45s var(--ease) backwards; animation-delay: calc(var(--d) * 60ms); transition: transform 0.25s var(--ease), border-color 0.25s; }
 .f-doc { cursor: pointer; align-content: center; justify-items: start; min-height: 120px; }
 .f-doc span { font-size: 2rem; }
@@ -399,6 +400,8 @@ dialog[open]::backdrop { opacity: 1; }
 .f-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 .f-item:hover, .f-doc:hover { transform: translateY(-4px); border-color: var(--accent); }
 @keyframes spill { from { opacity: 0; transform: translateY(-30px) rotate(-4deg) scale(0.9); } }
+.fold-body > * { animation: none; } /* the files now fly out of their folder: see fileFlight() in js/script.js */
+.folder[aria-expanded="true"] .f-ico { animation: pop 0.5s var(--ease); }
 
 /* ===== Motion layer (js/motion.js) ===== */
 html.lenis { scroll-behavior: auto; } /* Lenis adds these classes itself */
@@ -589,7 +592,7 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
   .folder { height: 160px; --lift-1: -28px; --lift-2: -22px; --persp: 1200px; --tilt: -10deg; }
   .f-peek img { top: 12px; width: 120px; height: 90px; }
   .f-front { inset: 64px 0 0; }
-  .fold-body { grid-template-columns: 1fr 1fr; }
+  .fold-body { grid-template-columns: 1fr 1fr; margin-top: 0; }
   .moments.desk { height: 480px; }
   .moments.desk .moment { width: 150px; }
   .footer { padding-bottom: 80px; } /* room for the floating trophy */

@@ -739,12 +739,28 @@ $("#folders").innerHTML = folders.map((f) => {
     <span class="f-peek">${peek}</span><span class="f-front"><span class="f-ico" aria-hidden="true">${f.icon}</span><b>${f.name}</b><small>${f.items.length} files</small></span></button>`;
 }).join("");
 const foldBody = $("#foldBody");
+// Files fly out of the folder that was clicked (and back into it on close). Works the same under the phone and laptop layouts:
+// each file animates from the folder's centre to wherever the grid put it, staggered, with a little tumble.
+const fileFlight = (folder, reverse) => {
+  const f = folder.getBoundingClientRect();
+  return [...foldBody.children].map((el, n) => {
+    const r = el.getBoundingClientRect();
+    const at = { opacity: 0, transform: `translate(${f.left + f.width / 2 - (r.left + r.width / 2)}px, ${f.top + f.height / 2 - (r.top + r.height / 2)}px) scale(0.35) rotate(${n % 2 ? 9 : -9}deg)` };
+    return el.animate(reverse ? [{ opacity: 1, transform: "none" }, at] : [at, { opacity: 1, transform: "none" }],
+      { duration: reverse ? 260 : 560, delay: Math.min(n, 8) * (reverse ? 25 : 55), easing: reverse ? "ease-in" : "cubic-bezier(0.2, 0.9, 0.25, 1.15)", fill: reverse ? "forwards" : "backwards" }); // no forwards fill on open, or it would pin the files and block their hover lift
+  });
+};
 $("#folders").addEventListener("click", (e) => {
   const b = e.target.closest(".folder");
   if (!b) return;
   const open = b.getAttribute("aria-expanded") === "true";
   $$(".folder").forEach((x) => x.setAttribute("aria-expanded", "false"));
-  if (open) { foldBody.hidden = true; return; }
+  foldBody.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // a quick second click never leaves files stuck mid-air
+  if (open) {
+    if (calm) foldBody.hidden = true;
+    else Promise.all(fileFlight(b, true).map((a) => a.finished)).then(() => { foldBody.hidden = true; }).catch(() => {}); // cancelled by the next click
+    return;
+  }
   b.setAttribute("aria-expanded", "true");
   const f = folders.find((x) => x.k === b.dataset.k);
   foldBody.innerHTML = f.items.map((x, n) => {
@@ -752,7 +768,10 @@ $("#folders").addEventListener("click", (e) => {
     const i = momentIdx(x);
     return `<button class="f-item" type="button" style="--d:${n}" data-i="${i}"><img src="${moments[i].src}" alt="" loading="lazy" /><span>${moments[i].cap}</span></button>`;
   }).join("");
+  // one-column layout (phones): open the files right under the folder that was tapped, not under the whole list
+  (matchMedia("(max-width: 760px)").matches ? b : $("#folders")).after(foldBody);
   foldBody.hidden = false;
+  if (!calm) fileFlight(b, false);
   unlock("proof");
 });
 foldBody.addEventListener("click", (e) => {
