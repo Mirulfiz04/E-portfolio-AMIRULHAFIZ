@@ -16,7 +16,23 @@
     // pause page scrolling while any modal dialog is open
     new MutationObserver(() => (document.querySelector("dialog[open]") ? lenis.stop() : lenis.start()))
       .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
-    // in-page links glide instead of jumping
+    // hold scrolling while the entrance plays (overflow:hidden alone doesn't stop Lenis' wheel handling)
+    if (document.documentElement.classList.contains("intro-on")) {
+      lenis.stop();
+      addEventListener("intro:done", () => lenis.start(), { once: true });
+    }
+    // in-page links: a short gradient wipe covers the page while it jumps to the section
+    const sweep = document.getElementById("sweep");
+    let sweepTl = null;
+    const jump = (t, plain) => {
+      if (plain || !sweep || !window.gsap || sweepTl?.isActive()) return lenis.scrollTo(t, { offset: -80, immediate: !plain });
+      sweepTl = gsap.timeline()
+        .set(sweep, { display: "block", yPercent: 100 })
+        .to(sweep, { yPercent: 0, duration: 0.35, ease: "power3.in" })
+        .add(() => lenis.scrollTo(t, { offset: -80, immediate: true }))
+        .to(sweep, { yPercent: -100, duration: 0.45, ease: "power3.out" })
+        .set(sweep, { display: "none" });
+    };
     document.addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="#"]');
       if (!a || e.defaultPrevented || a.getAttribute("href").length < 2) return;
@@ -24,7 +40,7 @@
       if (!t) return;
       e.preventDefault();
       history.pushState(null, "", a.getAttribute("href"));
-      lenis.scrollTo(t, { offset: -80 });
+      jump(t, a.classList.contains("skip")); // the keyboard "Skip to content" link glides without the wipe
     });
   }
 

@@ -578,8 +578,32 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
   .brand-name { display: none; }
 }
 
+/* ===== Motion videos (rendered in EffectCraft; see assets/motion/src/build.py) =====
+   Opaque H.264 on pure black (dark theme) / white (light theme). Blending drops the backdrop, so they play
+   on every browser; js/loops.js sets data-mv to match the active theme. The light render sits at 252/255
+   white after H.264, hence the small brightness lift. */
+.mv { mix-blend-mode: screen; }
+.mv[data-mv="light"] { mix-blend-mode: multiply; filter: brightness(1.012); }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; pointer-events: none; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); /* soft bottom edge into the next section */ }
+.flow { max-width: 900px; margin: 28px auto; }
+.flow video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.flow figcaption { margin-top: 8px; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .hero-bg { display: none; } }
+
+/* ===== Entrance (js/intro.js) and section sweep (js/motion.js) ===== */
+.intro { display: none; }
+html.intro-on { overflow: hidden; }
+html.intro-on .intro { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bg); transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1); }
+html.intro-on .intro::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.intro.done { transform: translateY(-100%); pointer-events: none; }
+.intro video { width: min(92vw, 1100px); height: auto; }
+.sweep { position: fixed; inset: 0; z-index: 150; display: none; pointer-events: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.intro-skip { position: absolute; right: 20px; bottom: 20px; min-height: 40px; padding: 8px 16px; font: 600 0.85rem var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.intro-skip:hover, .intro-skip:focus-visible { color: var(--text); border-color: var(--accent); }
+
 /* ===== Print = CV ===== */
 @media print {
+  .intro, .sweep, .flow, .hero-bg { display: none !important; }
   @page { margin: 14mm 14mm; }
   :root, :root[data-theme] { --bg: #fff; --bg-2: #fff; --surface: #fff; --surface-2: #f3f4f6; --border: #d1d5db; --text: #111; --muted: #444; --accent: #006b55; --accent-2: #333; --accent-ink: #fff; color-scheme: light; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
