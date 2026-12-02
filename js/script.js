@@ -492,7 +492,7 @@ const modal = $("#projectModal");
 function vizPlay(v) {
   if (!v) return;
   const t = currentTheme();
-  if (v.dataset.t !== t) { v.dataset.t = t; v.dataset.mv = t; v.src = `assets/motion/proj-${v.dataset.proj}-${t}.mp4?v=1`; } // only the active theme's file is fetched
+  if (v.dataset.t !== t) { v.dataset.t = t; v.dataset.mv = t; v.src = `assets/motion/proj-${v.dataset.proj}-${t}.mp4?v=3`; } // only the active theme's file is fetched
   v.play().then(() => v.parentElement.classList.add("on")).catch(() => {});
 }
 function vizStop(v) {
@@ -524,6 +524,7 @@ function openProject(id) {
   $("#mBody").innerHTML = `${cover(p)}
     <div class="m-body">
       <h2 id="mTitle">${p.title}</h2>
+      ${window.projectDemos?.[p.id] ? '<section class="demo" aria-label="Try it"></section>' : ""}
       <p class="muted">${p.blurb}</p>
       <h3 class="m-h">🎯 The challenge</h3>
       <p>${p.challenge}</p>
@@ -538,6 +539,7 @@ function openProject(id) {
     </div>`;
   $$("dialog[open]").forEach((d) => d.close());
   modal.showModal();
+  if ($("#mBody .demo")) window.projectDemos[p.id]($("#mBody .demo")); // interactive "How it works" (js/demos.js), right under the title
   const box = $("#mBody .p-viz");
   if (box) { // opened on purpose, so it autoplays, with a pause control (it loops for longer than 5 s)
     box.insertAdjacentHTML("beforeend", '<button class="mo-toggle viz-pause" type="button" aria-label="Pause animation">Pause</button>'); // short visible label: the phone visual is small
