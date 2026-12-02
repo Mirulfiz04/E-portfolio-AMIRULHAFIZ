@@ -250,6 +250,7 @@ function setTheme(t) {
   root.dataset.theme = t;
   try { localStorage.setItem("theme", t); } catch (e) {}
   syncThemeColor();
+  document.dispatchEvent(new Event("themechange")); // the project visuals reload in the new theme's colours
 }
 syncThemeColor(); // the meta ships as dark, so a visitor whose system is light needs it corrected on load too
 sysLight.addEventListener("change", syncThemeColor);
@@ -420,7 +421,22 @@ if (!reduceMotion) $$("[data-count]").forEach(countUp);
 
 /* ---------- Projects ---------- */
 const list = $("#projectList");
-const cover = (p) => `<div class="p-cover">${p.img ? `<img src="${p.img}" alt="" loading="lazy" />` : `<span class="emoji" aria-hidden="true">${p.emoji}</span>`}${p.award ? `<span class="p-award">${p.award}</span>` : ""}</div>`;
+/* ---------- Project visuals: a looping motion graphic per project (hover on cards, autoplay in the popup) ---------- */
+// Built with EffectCraft (assets/motion/src/projects.py). Reduced motion and data saver keep the still cover instead.
+const vizAlt = {
+  meds: "Animation: a face scan and a heart-rate reading flow into a fusion step that outputs an emotion and a confidence score.",
+  ipetro: "Animation: an inspection photo gets a crack marked, becomes a report, and the report moves from draft to submitted to approved.",
+  suptulang: "Animation: a table's QR code is scanned, the order appears on the kitchen display, and the staff screen marks it paid.",
+  nanadash: "Animation: items go into a phone app's cart, then a delivery van drives from the shop to the customer.",
+  clinic: "Animation: a patient app books a slot through the server and database, and the doctor app receives the new appointment.",
+  sims: "Animation: boxes ride a conveyor past a barcode scanner, the stock count drops and a low-stock alert triggers a purchase order.",
+  network: "Animation: a head office and two branches, shown in 3D, exchange data packets over the wide-area network.",
+  farmintel: "Animation: a fruit photo passes through a small neural network, which labels it healthy or rotten with a confidence score.",
+  events: "Animation: a ticket is sold, the sold counter rises and the sales bars grow."
+};
+const vizOk = !reduceMotion && navigator.connection?.saveData !== true;
+const vizBox = (p) => vizOk && vizAlt[p.id] ? `<div class="p-viz" role="img" aria-label="${vizAlt[p.id]}"><video class="mv" data-proj="${p.id}" muted loop playsinline preload="none" aria-hidden="true"></video></div>` : "";
+const cover = (p) => `<div class="p-cover">${p.img ? `<img src="${p.img}" alt="" loading="lazy" />` : `<span class="emoji" aria-hidden="true">${p.emoji}</span>`}${vizBox(p)}${p.award ? `<span class="p-award">${p.award}</span>` : ""}</div>`;
 list.innerHTML = projects.map((p) => `
   <article class="card p-card reveal${p.featured ? " featured" : ""}" data-cats="${p.cats.join(" ")}">
     ${cover(p)}
@@ -473,6 +489,35 @@ moreBtn.addEventListener("click", () => { lessonsOpen = true; lessonList.classLi
 renderLessons("all");
 
 const modal = $("#projectModal");
+function vizPlay(v) {
+  if (!v) return;
+  const t = currentTheme();
+  if (v.dataset.t !== t) { v.dataset.t = t; v.dataset.mv = t; v.src = `assets/motion/proj-${v.dataset.proj}-${t}.mp4?v=1`; } // only the active theme's file is fetched
+  v.play().then(() => v.parentElement.classList.add("on")).catch(() => {});
+}
+function vizStop(v) {
+  if (!v) return;
+  v.pause();
+  v.parentElement.classList.remove("on");
+}
+// cards: play on hover or keyboard focus. Touch devices keep the still cover (a tap opens the popup, which autoplays), so nothing autoplays in the list.
+if (vizOk && matchMedia("(hover: hover)").matches) {
+  $$(".p-card").forEach((card) => {
+    const v = $("video", card);
+    card.addEventListener("pointerenter", () => vizPlay(v));
+    card.addEventListener("pointerleave", () => vizStop(v));
+    card.addEventListener("focusin", () => vizPlay(v));
+    card.addEventListener("focusout", () => vizStop(v));
+  });
+}
+document.addEventListener("themechange", () => $$(".p-viz video").forEach((v) => {
+  if (!v.dataset.t || v.dataset.t === currentTheme()) return;
+  const wasPlaying = !v.paused;
+  v.dataset.t = ""; // forces the other theme's file on the next play
+  if (wasPlaying) vizPlay(v);
+}));
+document.addEventListener("error", (e) => { if (e.target.matches?.(".p-viz video")) e.target.parentElement.classList.remove("on"); }, true); // a file that fails to load leaves the still cover showing
+modal.addEventListener("close", () => vizStop($("#mBody .p-viz video")));
 function openProject(id) {
   const p = projects.find((x) => x.id === id);
   if (!p) return false;
@@ -493,6 +538,18 @@ function openProject(id) {
     </div>`;
   $$("dialog[open]").forEach((d) => d.close());
   modal.showModal();
+  const box = $("#mBody .p-viz");
+  if (box) { // opened on purpose, so it autoplays, with a pause control (it loops for longer than 5 s)
+    box.insertAdjacentHTML("beforeend", '<button class="mo-toggle viz-pause" type="button" aria-label="Pause animation">Pause</button>'); // short visible label: the phone visual is small
+    const v = $("video", box), b = $(".viz-pause", box);
+    b.addEventListener("click", () => {
+      const play = v.paused;
+      if (play) vizPlay(v); else { vizStop(v); box.classList.add("on"); } // paused keeps the current frame on show
+      b.textContent = play ? "Pause" : "Play";
+      b.setAttribute("aria-label", play ? "Pause animation" : "Play animation");
+    });
+    vizPlay(v);
+  }
   unlock("project");
   return true;
 }

@@ -161,8 +161,8 @@ def suptulang(t, p):
     c.text("Item", "#12", 610, 385, 56, p["accent"], mono=True)
     node(c, "kitchen", "KITCHEN", 960, 225, p, w=330, h=100, size=34, accent=WARN)
     node(c, "staff", "STAFF", 960, 435, p, w=330, h=100, size=34)
-    c.shape("Paid", "rounded", 1135, 435, 150, 56, p["accent"])
-    c.text("PaidT", "PAID", 1135, 447, 30, p["ink"], mono=True)
+    c.shape("Paid", "rounded", 1200, 435, 120, 56, p["accent"])  # beside the STAFF box, not over its edge
+    c.text("PaidT", "PAID", 1200, 447, 30, p["ink"], mono=True)
     for L in ("Paid", "PaidT"):
         show(c, L, 4.2, 5.6)
     pulse(c, "P1", [(310, 330), (485, 330)], 1.3, 2.0, p["accent2"])
