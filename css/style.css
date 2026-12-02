@@ -297,6 +297,14 @@ dialog, #palList, .term-out { overscroll-behavior: contain; } /* scrolling insid
 .mo-toggle[hidden] { display: none; }
 .hero-mo { position: absolute; right: 16px; bottom: 16px; z-index: 2; }
 .flow .mo-toggle { display: block; margin: 12px auto 0; }
+/* Project visuals (js/script.js): a motion graphic that replaces the cover on hover and plays in the popup. Its own opaque background
+   is what the black/white video blends onto, so the photo underneath never shows through. */
+.p-viz { position: absolute; inset: 0; z-index: 1; background: var(--bg-2); opacity: 0; transition: opacity 0.35s var(--ease); pointer-events: none; }
+.p-viz.on { opacity: 1; }
+.p-viz video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.p-viz .viz-pause { position: absolute; right: 8px; bottom: 8px; min-height: 30px; padding: 2px 12px; pointer-events: auto; }
+.p-cover .p-award { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .p-viz { display: none; } }
 /* Every dialog eases in and out. Transitions (not keyframes) so closing animates too: display and overlay are
    transitioned as discrete values, which keeps the dialog on screen until the exit finishes.
    Browsers without @starting-style / allow-discrete just open and close instantly, as before. */
