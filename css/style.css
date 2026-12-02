@@ -42,7 +42,8 @@
 
 /* ===== Base ===== */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-tap-highlight-color: rgba(0, 212, 168, 0.2); }
+body { touch-action: manipulation; } /* no 300 ms double-tap-zoom delay; a child's own touch-action (the photo desk) still wins */
 body {
   margin: 0;
   font: 400 17px/1.65 var(--font);
@@ -54,7 +55,7 @@ body {
 }
 img { max-width: 100%; display: block; }
 a { color: var(--accent); text-underline-offset: 3px; }
-h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.5em; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.5em; }
 h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
 h3 { font-size: 1.15rem; }
 p { margin: 0 0 1em; }
@@ -203,7 +204,7 @@ kbd { font: 600 0.75rem var(--mono); padding: 1px 6px; border: 1px solid var(--b
 .proj-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .filters[hidden] { display: none; } /* display:flex above would otherwise beat the hidden attribute, e.g. the guestbook sort with fewer than 2 reviews */
-.chip { min-height: 40px; padding: 6px 16px; font: 500 0.9rem var(--font); color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; transition: all 0.2s; }
+.chip { min-height: 40px; padding: 6px 16px; font: 500 0.9rem var(--font); color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s; }
 .chip:hover { color: var(--text); }
 .chip[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
 .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
@@ -289,7 +290,24 @@ kbd { font: 600 0.75rem var(--mono); padding: 1px 6px; border: 1px solid var(--b
 /* ===== Dialogs ===== */
 dialog { color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 0; box-shadow: var(--shadow); }
 dialog::backdrop { background: rgba(5, 8, 12, 0.6); backdrop-filter: blur(4px); }
-dialog[open] { animation: rise 0.35s var(--ease); }
+dialog, #palList, .term-out { overscroll-behavior: contain; } /* scrolling inside a popup never drags the page behind it */
+.pal-in:focus-within, .term-in:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; } /* their inputs drop the default outline */
+.mo-toggle { min-height: 40px; padding: 6px 14px; font: 600 0.8rem var(--mono); color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
+.mo-toggle:hover, .mo-toggle:focus-visible { color: var(--text); border-color: var(--accent); }
+.mo-toggle[hidden] { display: none; }
+.hero-mo { position: absolute; right: 16px; bottom: 16px; z-index: 2; }
+.flow .mo-toggle { display: block; margin: 12px auto 0; }
+/* Every dialog eases in and out. Transitions (not keyframes) so closing animates too: display and overlay are
+   transitioned as discrete values, which keeps the dialog on screen until the exit finishes.
+   Browsers without @starting-style / allow-discrete just open and close instantly, as before. */
+dialog { opacity: 0; transform: translateY(16px) scale(0.98); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), overlay 0.3s allow-discrete, display 0.3s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+dialog::backdrop { opacity: 0; transition: opacity 0.3s var(--ease), overlay 0.3s allow-discrete, display 0.3s allow-discrete; }
+dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  dialog[open] { opacity: 0; transform: translateY(16px) scale(0.98); }
+  dialog[open]::backdrop { opacity: 0; }
+}
 @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
 .modal { width: min(760px, 100% - 32px); max-height: 88vh; background: var(--bg-2); }
 .modal .close { position: absolute; top: 12px; right: 12px; z-index: 2; background: var(--bg); }
@@ -316,7 +334,7 @@ dialog[open] { animation: rise 0.35s var(--ease); }
 .prompt { color: #00d4a8; font-weight: 600; }
 .term-in input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: inherit; background: transparent; border: 0; outline: none; caret-color: #00d4a8; }
 
-.toast { position: fixed; left: 50%; bottom: 24px; z-index: 90; padding: 10px 18px; background: var(--text); color: var(--bg); border-radius: 999px; font-size: 0.9rem; font-weight: 500; translate: -50% 20px; opacity: 0; pointer-events: none; transition: all 0.35s var(--ease); }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 90; padding: 10px 18px; background: var(--text); color: var(--bg); border-radius: 999px; font-size: 0.9rem; font-weight: 500; translate: -50% 20px; opacity: 0; pointer-events: none; transition: translate 0.35s var(--ease), opacity 0.35s var(--ease); }
 .toast.show { translate: -50% 0; opacity: 1; }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 95; }
 
@@ -382,6 +400,7 @@ dialog[open] { animation: rise 0.35s var(--ease); }
 }
 .folder:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
 .fold-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-top: 22px; }
+.fold-body[hidden] { display: none; } /* display:grid above would otherwise beat the hidden attribute and leave a blank gap after closing */
 .f-item, .f-doc { display: grid; gap: 8px; align-content: start; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); color: var(--text); font: 0.82rem/1.35 var(--font); text-align: left; text-decoration: none; cursor: zoom-in; animation: spill 0.45s var(--ease) backwards; animation-delay: calc(var(--d) * 60ms); transition: transform 0.25s var(--ease), border-color 0.25s; }
 .f-doc { cursor: pointer; align-content: center; justify-items: start; min-height: 120px; }
 .f-doc span { font-size: 2rem; }
@@ -389,6 +408,8 @@ dialog[open] { animation: rise 0.35s var(--ease); }
 .f-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 .f-item:hover, .f-doc:hover { transform: translateY(-4px); border-color: var(--accent); }
 @keyframes spill { from { opacity: 0; transform: translateY(-30px) rotate(-4deg) scale(0.9); } }
+.fold-body > * { animation: none; } /* the files now fly out of their folder: see fileFlight() in js/script.js */
+.folder[aria-expanded="true"] .f-ico { animation: pop 0.5s var(--ease); }
 
 /* ===== Motion layer (js/motion.js) ===== */
 html.lenis { scroll-behavior: auto; } /* Lenis adds these classes itself */
@@ -408,7 +429,9 @@ h2 .w > span { display: inline-block; transform-origin: left bottom; }
 .badge-list li.got:nth-child(even) { --r: 3deg; }
 .badge-list li.got b { text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); font-size: 0.78rem; }
 @keyframes stamp { from { transform: scale(1.6) rotate(-14deg); opacity: 0; } }
-.lightbox { width: min(1000px, 100% - 32px); background: var(--bg-2); }
+/* the photo grows out of the thumbnail you clicked (js/script.js), so the box itself only fades and must not clip it */
+.lightbox, .lightbox[open] { width: min(1000px, 100% - 32px); background: var(--bg-2); transform: none; overflow: visible; }
+@starting-style { .lightbox[open] { transform: none; } }
 .lightbox img { width: 100%; max-height: 78vh; object-fit: contain; background: #000; cursor: zoom-out; }
 .lightbox p { margin: 0; padding: 12px 18px; color: var(--muted); }
 .lightbox .close { position: absolute; top: 10px; right: 10px; background: var(--bg); }
@@ -445,6 +468,7 @@ h2 .w > span { display: inline-block; transform-origin: left bottom; }
 .cs-stats { list-style: none; padding: 0; margin: 24px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .cs-stats li { padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .cs-stats b { display: block; font: 700 1.6rem var(--mono); color: var(--accent); }
+.stats b, .cs-stats b { font-variant-numeric: tabular-nums; } /* the count-up numbers keep a steady width */
 .cs-stats span { font-size: 0.85rem; color: var(--muted); }
 .cs { padding: 0; overflow: hidden; }
 .tabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
@@ -470,10 +494,25 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
 .job { position: relative; padding: 10px 14px 10px 38px; font-size: 0.92rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); transition: border-color 0.3s, background-color 0.3s; }
 .job::before { content: ""; position: absolute; left: 14px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid var(--muted); }
 .job small { color: var(--muted); }
+.job { overflow: hidden; }
 .job.run::before { border-color: #f5a623; border-top-color: transparent; animation: spin 0.8s linear infinite; }
-.job.ok { border-color: color-mix(in srgb, #2ecc71 60%, var(--border)); }
-.job.ok::before { content: "✓"; display: grid; place-items: center; font-size: 9px; color: #fff; border-color: #2ecc71; background: #2ecc71; }
+.job.run { border-color: color-mix(in srgb, #f5a623 55%, var(--border)); }
+.job.run::after { content: ""; position: absolute; left: -40%; bottom: 0; width: 40%; height: 2px; background: linear-gradient(90deg, transparent, #f5a623, transparent); animation: sweep 1s linear infinite; } /* progress sweep while running */
+.job.ok { border-color: color-mix(in srgb, #2ecc71 60%, var(--border)); animation: flash 0.7s var(--ease); }
+/* the tick is drawn with borders, not a text glyph, so it is centred in the circle on every font and device */
+.job.ok::before { border-color: #2ecc71; background: #2ecc71; animation: dot-pop 0.45s var(--spring); }
+.job.ok::after { content: ""; position: absolute; left: 18.5px; top: calc(50% - 4px); width: 3px; height: 6px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); animation: tick 0.4s 0.1s var(--spring) backwards; }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes sweep { to { transform: translateX(350%); } }
+@keyframes dot-pop { from { transform: scale(0.4); } 60% { transform: scale(1.25); } }
+@keyframes tick { from { transform: rotate(45deg) scale(0); opacity: 0; } }
+@keyframes flash { from { background-color: color-mix(in srgb, #2ecc71 28%, var(--surface)); } }
+/* CD waits, dimmed, until every CI job is green; then the arrow nudges toward it */
+.stage { transition: opacity 0.5s, filter 0.5s; }
+.stage.locked { opacity: 0.4; filter: grayscale(0.7); }
+.pipe { --nudge: 7px 0; }
+.pipe.ci-done::before { animation: nudge 0.9s var(--ease); color: var(--accent); }
+@keyframes nudge { 40% { translate: var(--nudge); scale: 1.3; } }
 .learn { padding-left: 1.4em; display: grid; gap: 10px; }
 .learn li::marker { color: var(--accent); font-weight: 700; }
 .learn b { display: block; }
@@ -577,7 +616,7 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
   .folder { height: 160px; --lift-1: -28px; --lift-2: -22px; --persp: 1200px; --tilt: -10deg; }
   .f-peek img { top: 12px; width: 120px; height: 90px; }
   .f-front { inset: 64px 0 0; }
-  .fold-body { grid-template-columns: 1fr 1fr; }
+  .fold-body { grid-template-columns: 1fr 1fr; margin-top: 0; }
   .moments.desk { height: 480px; }
   .moments.desk .moment { width: 150px; }
   .footer { padding-bottom: 80px; } /* room for the floating trophy */
@@ -588,7 +627,7 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
   .rv-grid { grid-template-columns: 1fr; }
   .cs-stats { grid-template-columns: repeat(2, 1fr); }
   .arch { grid-template-columns: repeat(2, 1fr); }
-  .pipe { grid-template-columns: 1fr; }
+  .pipe { grid-template-columns: 1fr; --nudge: 0 7px; }
   .pipe::before { content: "↓"; grid-column: 1; grid-row: 2; text-align: center; }
   .stage:last-child { grid-column: 1; grid-row: 3; }
   .panel { padding: 18px; }
@@ -613,7 +652,8 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
    white after H.264, hence the small brightness lift. */
 .mv { mix-blend-mode: screen; }
 .mv[data-mv="light"] { mix-blend-mode: multiply; filter: brightness(1.012); }
-.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; pointer-events: none; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); /* soft bottom edge into the next section */ }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); /* soft bottom edge into the next section */ }
+.hero-bg.on { opacity: 0.55; } /* js/loops.js adds .on when the first frame plays */
 .flow { max-width: 900px; margin: 28px auto; }
 .flow video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .flow figcaption { margin-top: 8px; text-align: center; }
@@ -627,6 +667,7 @@ html.intro-on .intro::after { content: ""; position: absolute; inset: auto 0 0; 
 .intro.done { transform: translateY(-100%); pointer-events: none; }
 .intro video { width: min(92vw, 1100px); height: auto; }
 .sweep { position: fixed; inset: 0; z-index: 150; display: none; pointer-events: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.sweep span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(1.6rem, 7vw, 3.2rem) var(--font); letter-spacing: -0.02em; color: var(--accent-ink); } /* names the section being jumped to */
 .intro-skip { position: absolute; right: 20px; bottom: 20px; min-height: 40px; padding: 8px 16px; font: 600 0.85rem var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; }
 .intro-skip:hover, .intro-skip:focus-visible { color: var(--text); border-color: var(--accent); }
 

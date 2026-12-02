@@ -175,7 +175,8 @@ def hero(t, p):
             c.key(n, "transform/position", wrap - 0.001, [X1, y, 0], ease=False)
             c.key(n, "transform/position", wrap, [X0, y, 0], ease=False)
             wrap += P
-        c.key(n, "transform/position", D, [pos(D), y, 0], ease=False)
+        end = X1 if (D + phase) % P == 0 else pos(D)  # a pass ending exactly at the loop point ends off-screen right, not back at the start
+        c.key(n, "transform/position", D, [end, y, 0], ease=False)
     c.save()
     return c
 

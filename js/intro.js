@@ -7,6 +7,10 @@
   if (!el || !root.classList.contains("intro-on")) return;
   const video = el.querySelector("video");
   let closed = false;
+  // keep the page behind the overlay out of the tab order and away from screen readers until it lifts
+  const behind = [...document.body.children].filter((n) => n !== el && n.tagName !== "SCRIPT");
+  behind.forEach((n) => { n.inert = true; });
+  el.querySelector("button").focus();
 
   const close = () => {
     if (closed) return;
@@ -14,7 +18,7 @@
     try { sessionStorage.setItem("intro", "1"); } catch (e) {}
     el.classList.add("done");
     // wait for the lift (0.85 s in css) before freeing scroll and telling the rest of the page
-    setTimeout(() => { root.classList.remove("intro-on"); dispatchEvent(new Event("intro:done")); }, 850);
+    setTimeout(() => { behind.forEach((n) => { n.inert = false; }); root.classList.remove("intro-on"); dispatchEvent(new Event("intro:done")); }, 850);
   };
 
   const theme = (root.dataset.theme ? root.dataset.theme === "light" : matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
