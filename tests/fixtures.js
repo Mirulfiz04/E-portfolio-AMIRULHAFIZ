@@ -9,6 +9,8 @@ export const test = base.extend({
   page: async ({ page, baseURL }, use) => {
     const origin = new URL(baseURL).origin;
     await page.route((url) => url.origin !== origin, (route) => route.abort());
+    // the once-per-session entrance animation would cover the page and block clicks; mark it as already seen
+    await page.addInitScript(() => sessionStorage.setItem("intro", "1"));
     await use(page);
   },
   pageErrors: async ({ page }, use) => {

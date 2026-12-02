@@ -245,11 +245,14 @@ function vt(update) {
 /* ---------- Theme ---------- */
 const sysLight = matchMedia("(prefers-color-scheme: light)");
 const currentTheme = () => root.dataset.theme || (sysLight.matches ? "light" : "dark");
+const syncThemeColor = () => { $('meta[name="theme-color"]').content = currentTheme() === "light" ? "#f6f7fb" : "#0b0d12"; };
 function setTheme(t) {
   root.dataset.theme = t;
   try { localStorage.setItem("theme", t); } catch (e) {}
-  $('meta[name="theme-color"]').content = t === "light" ? "#f6f7fb" : "#0b0d12";
+  syncThemeColor();
 }
+syncThemeColor(); // the meta ships as dark, so a visitor whose system is light needs it corrected on load too
+sysLight.addEventListener("change", syncThemeColor);
 function toggleTheme() {
   const next = currentTheme() === "dark" ? "light" : "dark";
   const swap = () => setTheme(next);
@@ -669,21 +672,54 @@ addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX
 addEventListener("pointerup", () => setTimeout(() => (drag = null), 0));
 const lb = $("#lightbox");
 let lbI = 0;
-function showMoment(i) {
+const easeOut = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+const calm = reduceMotion || !("animate" in HTMLElement.prototype);
+function showMoment(i, dir = 0) {
   lbI = (i + moments.length) % moments.length;
   const m = moments[lbI];
   $("#lbImg").src = m.src; $("#lbImg").alt = m.alt;
   $("#lbCap").textContent = `${m.cap}${m.date ? ` · ${m.date}` : ""}  (${lbI + 1}/${moments.length})`;
+  if (dir && lb.open && !calm) { // previous / next: the new photo slides in from the side it came from
+    $("#lbImg").animate([{ opacity: 0, transform: `translateX(${dir * 48}px)` }, { opacity: 1, transform: "none" }], { duration: 320, easing: easeOut });
+    $("#lbCap").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 80, easing: "ease-out", fill: "backwards" });
+  }
+}
+// Open the lightbox with the photo growing out of the thumbnail that was clicked (a FLIP: measure both boxes, animate between them).
+function openMoment(i, from) {
+  $("#lbImg").getAnimations().forEach((a) => a.cancel()); // drop the fly-back fill left by the last close
+  showMoment(i); lb.showModal(); unlock("photo");
+  if (!from || calm) return;
+  const start = from.getBoundingClientRect(), img = $("#lbImg");
+  const fly = () => {
+    const end = img.getBoundingClientRect();
+    if (!end.width || !start.width) return;
+    const dx = start.left + start.width / 2 - (end.left + end.width / 2), dy = start.top + start.height / 2 - (end.top + end.height / 2);
+    img.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${start.width / end.width})`, opacity: 0.6 }, { transform: "none", opacity: 1 }], { duration: 480, easing: easeOut });
+    $("#lbCap").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: 220, easing: easeOut, fill: "backwards" });
+  };
+  img.complete && img.naturalWidth ? fly() : img.addEventListener("load", fly, { once: true }); // size is only known once the photo has loaded
 }
 strip.addEventListener("click", (e) => {
   const b = e.target.closest(".moment");
   if (!b || drag?.moved) return;
-  showMoment(+b.dataset.i); lb.showModal(); unlock("photo");
+  openMoment(+b.dataset.i, b.querySelector("img"));
 });
-$("#lbPrev").addEventListener("click", () => showMoment(lbI - 1));
-$("#lbNext").addEventListener("click", () => showMoment(lbI + 1));
-lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") showMoment(lbI - 1); if (e.key === "ArrowRight") showMoment(lbI + 1); });
+$("#lbPrev").addEventListener("click", () => showMoment(lbI - 1, -1));
+$("#lbNext").addEventListener("click", () => showMoment(lbI + 1, 1));
+lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") showMoment(lbI - 1, -1); if (e.key === "ArrowRight") showMoment(lbI + 1, 1); });
 lb.addEventListener("click", (e) => { if (e.target === lb || e.target.id === "lbImg") lb.close(); });
+// Closing: the photo shrinks back into a matching thumbnail if one is on screen (the box itself fades via the dialog transition,
+// which keeps the dialog on screen for 0.3 s after "close", long enough to measure and animate).
+lb.addEventListener("close", () => {
+  if (calm) return;
+  const img = $("#lbImg"), end = img.getBoundingClientRect();
+  const onScreen = (r) => r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  const thumb = $$(`[data-i="${lbI}"] img`).find((t) => onScreen(t.getBoundingClientRect()));
+  if (!thumb || !end.width) return;
+  const to = thumb.getBoundingClientRect();
+  img.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${to.left + to.width / 2 - (end.left + end.width / 2)}px, ${to.top + to.height / 2 - (end.top + end.height / 2)}px) scale(${to.width / end.width})`, opacity: 0.5 }],
+    { duration: 300, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" });
+});
 
 /* ---------- Evidence thumbnails on experience cards (open the same lightbox) ---------- */
 $$(".ev").forEach((ev) => {
@@ -693,7 +729,7 @@ $$(".ev").forEach((ev) => {
   }).join("");
   ev.addEventListener("click", (e) => {
     const b = e.target.closest(".ev-thumb");
-    if (b) { showMoment(+b.dataset.i); lb.showModal(); unlock("photo"); }
+    if (b) openMoment(+b.dataset.i, b.querySelector("img"));
   });
 });
 
@@ -701,17 +737,17 @@ $$(".ev").forEach((ev) => {
 const momentIdx = (name) => moments.findIndex((m) => m.src.endsWith(`/${name}.jpg`));
 const folders = [
   { k: "awards", icon: "🏆", name: "Awards & certificates", items: ["deans-award-cert", "workshop2-award", "w2-award", "deans-award-day", "2",
-    { label: "Gold Award, FTMK Workshop II (iPetro)", sub: "PDF · 0.8 MB", href: "assets/proof/gold-award-ipetro.pdf" },
-    { label: "ISIRA 2026 participant certificate", sub: "PDF · 0.7 MB", href: "assets/proof/isira-2026-participant-certificate.pdf" },
-    { label: "Facilitator certificate, CIIP 2026 (JPN Negeri Sembilan)", sub: "Image · 0.1 MB", href: "assets/proof/sijil-penghargaan-fasilitator.jpg" }] },
+    { label: "Gold Award, FTMK Workshop II (iPetro)", sub: "PDF · 0.8&nbsp;MB", href: "assets/proof/gold-award-ipetro.pdf" },
+    { label: "ISIRA 2026 participant certificate", sub: "PDF · 0.7&nbsp;MB", href: "assets/proof/isira-2026-participant-certificate.pdf" },
+    { label: "Facilitator certificate, CIIP 2026 (JPN Negeri Sembilan)", sub: "Image · 0.1&nbsp;MB", href: "assets/proof/sijil-penghargaan-fasilitator.jpg" }] },
   { k: "events", icon: "📸", name: "Teaching & events", items: ["cip2026-workshop", "cip2026-mentoring", "cip2026-school-visit", "arduino2026-workshop", "arduino2026-prize", "cip2026-donation"] },
   { k: "reports", icon: "📄", name: "Reports & posters", items: ["w2-poster",
-    { label: "MEDS design paper, ISIRA 2026", sub: "PDF · 0.5 MB", href: "assets/proof/isira-meds-design-paper.pdf" },
+    { label: "MEDS design paper, ISIRA 2026", sub: "PDF · 0.5&nbsp;MB", href: "assets/proof/isira-meds-design-paper.pdf" },
     { label: "MEDS app: Insights screen", sub: "Screenshot", href: "assets/proof/meds-insights.png" },
     { label: "MEDS app: Emotion analytics", sub: "Screenshot", href: "assets/proof/meds-emotion-analytics.png" },
     { label: "MEDS app: Session details", sub: "Screenshot", href: "assets/proof/meds-session-details.png" },
-    { label: "FarmIntel report", sub: "PDF · 3.5 MB", href: "assets/reports/FarmIntel-Fruit & Vegetable Disease Detector Group 28.pdf" },
-    { label: "Event Management System report", sub: "PDF · 1.6 MB", href: "assets/reports/event-management-system-report.pdf" }] }
+    { label: "FarmIntel report", sub: "PDF · 3.5&nbsp;MB", href: "assets/reports/FarmIntel-Fruit & Vegetable Disease Detector Group 28.pdf" },
+    { label: "Event Management System report", sub: "PDF · 1.6&nbsp;MB", href: "assets/reports/event-management-system-report.pdf" }] }
 ];
 $("#folders").innerHTML = folders.map((f) => {
   const peek = f.items.filter((x) => typeof x === "string").slice(0, 2).map((n) => `<img src="${moments[momentIdx(n)].src}" alt="" loading="lazy" />`).join("");
@@ -719,12 +755,28 @@ $("#folders").innerHTML = folders.map((f) => {
     <span class="f-peek">${peek}</span><span class="f-front"><span class="f-ico" aria-hidden="true">${f.icon}</span><b>${f.name}</b><small>${f.items.length} files</small></span></button>`;
 }).join("");
 const foldBody = $("#foldBody");
+// Files fly out of the folder that was clicked (and back into it on close). Works the same under the phone and laptop layouts:
+// each file animates from the folder's centre to wherever the grid put it, staggered, with a little tumble.
+const fileFlight = (folder, reverse) => {
+  const f = folder.getBoundingClientRect();
+  return [...foldBody.children].map((el, n) => {
+    const r = el.getBoundingClientRect();
+    const at = { opacity: 0, transform: `translate(${f.left + f.width / 2 - (r.left + r.width / 2)}px, ${f.top + f.height / 2 - (r.top + r.height / 2)}px) scale(0.35) rotate(${n % 2 ? 9 : -9}deg)` };
+    return el.animate(reverse ? [{ opacity: 1, transform: "none" }, at] : [at, { opacity: 1, transform: "none" }],
+      { duration: reverse ? 240 : 500, delay: Math.min(n, 8) * (reverse ? 22 : 45), easing: reverse ? "ease-in" : "cubic-bezier(0.2, 0.9, 0.25, 1.15)", fill: reverse ? "forwards" : "backwards" }); // no forwards fill on open, or it would pin the files and block their hover lift
+  });
+};
 $("#folders").addEventListener("click", (e) => {
   const b = e.target.closest(".folder");
   if (!b) return;
   const open = b.getAttribute("aria-expanded") === "true";
   $$(".folder").forEach((x) => x.setAttribute("aria-expanded", "false"));
-  if (open) { foldBody.hidden = true; return; }
+  foldBody.getAnimations({ subtree: true }).forEach((a) => a.cancel()); // a quick second click never leaves files stuck mid-air
+  if (open) {
+    if (calm) foldBody.hidden = true;
+    else Promise.all(fileFlight(b, true).map((a) => a.finished)).then(() => { foldBody.hidden = true; }).catch(() => {}); // cancelled by the next click
+    return;
+  }
   b.setAttribute("aria-expanded", "true");
   const f = folders.find((x) => x.k === b.dataset.k);
   foldBody.innerHTML = f.items.map((x, n) => {
@@ -732,12 +784,18 @@ $("#folders").addEventListener("click", (e) => {
     const i = momentIdx(x);
     return `<button class="f-item" type="button" style="--d:${n}" data-i="${i}"><img src="${moments[i].src}" alt="" loading="lazy" /><span>${moments[i].cap}</span></button>`;
   }).join("");
+  // one-column layout (phones): open the files right under the folder that was tapped, not under the whole list
+  (matchMedia("(max-width: 760px)").matches ? b : $("#folders")).after(foldBody);
   foldBody.hidden = false;
+  if (!calm) {
+    fileFlight(b, false);
+    setTimeout(() => foldBody.scrollIntoView({ behavior: "smooth", block: "nearest" }), 250); // on a laptop the files open below the fold: bring them into view
+  }
   unlock("proof");
 });
 foldBody.addEventListener("click", (e) => {
   const b = e.target.closest(".f-item");
-  if (b) { showMoment(+b.dataset.i); lb.showModal(); unlock("photo"); }
+  if (b) openMoment(+b.dataset.i, b.querySelector("img"));
 });
 
 /* ---------- Moments desk mode: spread the polaroids out and drag them around ---------- */
@@ -982,13 +1040,15 @@ $('#arch .node[data-k="sensor"]').classList.add("on");
 let piping = false;
 $("#runPipe").addEventListener("click", async () => {
   if (piping) return; piping = true;
-  const jobs = $$("#pipe .job"), btn = $("#runPipe");
+  const jobs = $$("#pipe .job"), btn = $("#runPipe"), pipe = $("#pipe"), cdStage = pipe.lastElementChild;
   jobs.forEach((j) => j.className = j.className.replace(/ ?(run|ok)/g, ""));
+  pipe.classList.remove("ci-done"); cdStage.classList.add("locked"); // CD waits for CI
   btn.disabled = true; btn.textContent = "Running…";
   const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? 0 : ms));
   const ci = jobs.filter((j) => !/apk|deploy/.test(j.dataset.job)), cd = jobs.filter((j) => /apk|deploy/.test(j.dataset.job));
   ci.forEach((j) => j.classList.add("run"));
   for (const j of ci) { await wait(450 + Math.random() * 500); j.classList.replace("run", "ok"); }
+  pipe.classList.add("ci-done"); cdStage.classList.remove("locked"); await wait(600); // CI is green: the arrow nudges and CD unlocks
   cd.forEach((j) => j.classList.add("run"));
   for (const j of cd) { await wait(700); j.classList.replace("run", "ok"); }
   btn.disabled = false; btn.textContent = "✓ Shipped · run again";

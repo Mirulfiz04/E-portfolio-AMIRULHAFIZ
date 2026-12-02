@@ -16,7 +16,28 @@
     // pause page scrolling while any modal dialog is open
     new MutationObserver(() => (document.querySelector("dialog[open]") ? lenis.stop() : lenis.start()))
       .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
-    // in-page links glide instead of jumping
+    // hold scrolling while the entrance plays (overflow:hidden alone doesn't stop Lenis' wheel handling)
+    if (document.documentElement.classList.contains("intro-on")) {
+      lenis.stop();
+      addEventListener("intro:done", () => lenis.start(), { once: true });
+    }
+    // in-page links: a short gradient wipe covers the page while it jumps to the section
+    const sweep = document.getElementById("sweep");
+    let sweepTl = null;
+    const jump = (t, plain, label = "") => {
+      if (plain || !sweep || !window.gsap || sweepTl?.isActive()) return lenis.scrollTo(t, { offset: -80, immediate: !plain });
+      const name = sweep.firstElementChild;
+      sweepTl = gsap.timeline()
+        .set(sweep, { display: "block", yPercent: 100 })
+        .add(() => { name.textContent = label; })
+        .set(name, { opacity: 0, y: 14 })
+        .to(sweep, { yPercent: 0, duration: 0.32, ease: "power3.in" })
+        .to(name, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, "-=0.08") // the section's name lands as the panel covers the page
+        .add(() => lenis.scrollTo(t, { offset: -80, immediate: true }))
+        .to(name, { opacity: 0, y: -10, duration: 0.2, ease: "power1.in" }, "+=0.12")
+        .to(sweep, { yPercent: -100, duration: 0.42, ease: "power3.out" }, "-=0.08")
+        .set(sweep, { display: "none" });
+    };
     document.addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="#"]');
       if (!a || e.defaultPrevented || a.getAttribute("href").length < 2) return;
@@ -24,7 +45,7 @@
       if (!t) return;
       e.preventDefault();
       history.pushState(null, "", a.getAttribute("href"));
-      lenis.scrollTo(t, { offset: -80 });
+      jump(t, a.classList.contains("skip"), a.textContent.trim().slice(0, 28)); // the keyboard "Skip to content" link glides without the wipe
     });
   }
 
@@ -88,6 +109,10 @@
     scrollTrigger: { trigger: "#folders", start: "top 85%" } });
   gsap.from(".cs-stats li", { scale: 0.6, opacity: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.08,
     scrollTrigger: { trigger: ".cs-stats", start: "top 88%" } });
+
+  /* ---------- Polaroids "develop": blurry and grey at first, then sharpen as the strip scrolls into view ---------- */
+  gsap.from(".moment img", { filter: "blur(7px) grayscale(1) brightness(1.4)", opacity: 0.5, duration: 1.4, ease: "power2.out", stagger: 0.1, clearProps: "filter,opacity",
+    scrollTrigger: { trigger: "#momentList", start: "top 85%" } });
 
   /* ---------- Portrait parallax ---------- */
   if (document.querySelector("#about .photo")) gsap.fromTo("#about .photo", { y: 40 }, { y: -40, ease: "none", scrollTrigger: { trigger: "#about", scrub: true } });
