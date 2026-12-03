@@ -781,7 +781,12 @@ nav.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false)
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
 
 /* ---------- CV: the print stylesheet turns the page into a résumé ---------- */
-addEventListener("beforeprint", () => $$(".reveal").forEach((el) => el.classList.add("in")));
+const pageTitle = document.title;
+addEventListener("beforeprint", () => {
+  $$(".reveal").forEach((el) => el.classList.add("in"));
+  document.title = "Amirul_Hafiz_Anuar_Resume"; // "Save as PDF" names the file after the title
+});
+addEventListener("afterprint", () => { document.title = pageTitle; });
 function printCV() {
   $$("dialog[open]").forEach((d) => d.close());
   toast("Choose “Save as PDF” in the print dialog");
