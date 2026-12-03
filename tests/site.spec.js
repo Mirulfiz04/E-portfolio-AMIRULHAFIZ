@@ -206,4 +206,51 @@ test.describe("Dialogs and terminal", () => {
     await expect(page.locator("#projectModal .p-viz[role=img] video")).toBeAttached();
     await expect(page.locator("#projectModal .viz-pause")).toBeVisible();
   });
+
+  test("FarmIntel's popup lets a visitor classify a sample and see the result", async ({ page, press }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // the demo then runs its steps instantly
+    await page.goto("/");
+    await press(page.locator(".p-card", { hasText: "FarmIntel" }).locator(".p-more"));
+    const demo = page.locator("#projectModal .demo");
+    await press(demo.getByRole("button", { name: "Spoiled banana" }));
+    await press(demo.getByRole("button", { name: /Classify/ }));
+    await expect(demo.locator(".fi-label")).toHaveText("Rotten");
+    await expect(demo.locator(".fi-top li")).toHaveCount(3);
+  });
+
+  test("every project's popup has a try-it demo", async ({ page, press }) => {
+    await page.goto("/");
+    const cards = page.locator(".p-card");
+    const n = await cards.count();
+    for (let i = 0; i < n; i++) {
+      await press(cards.nth(i).locator(".p-more"));
+      await expect(page.locator("#projectModal .demo .demo-h")).toBeVisible();
+      await press(page.locator("#projectModal .close"));
+      await expect(page.locator("#projectModal")).not.toHaveAttribute("open", "");
+    }
+  });
+
+  test("the iPetro demo refuses an inspector's approval and accepts a reviewer's", async ({ page, press }) => {
+    await page.goto("/");
+    await press(page.locator(".p-card", { hasText: "iPetro" }).locator(".p-more"));
+    const demo = page.locator("#projectModal .demo");
+    await press(demo.getByRole("button", { name: /Approve/ }));
+    await expect(demo.locator(".ip-msg")).toContainText("403");
+    await press(demo.getByRole("button", { name: /Submit/ }));
+    await press(demo.getByRole("button", { name: /Reviewer/ }));
+    await press(demo.getByRole("button", { name: /Approve/ }));
+    await expect(demo.locator(".dm-states li.on")).toHaveText("Approved");
+  });
+
+  test("the Events demo explains a bad IC number and issues a ticket for a good one", async ({ page, press }) => {
+    await page.goto("/");
+    await press(page.locator(".p-card", { hasText: "Event Management" }).locator(".p-more"));
+    const demo = page.locator("#projectModal .demo");
+    await demo.locator(".ev-ic").fill("1234");
+    await press(demo.getByRole("button", { name: /Buy ticket/ }));
+    await expect(demo.locator(".dm-err")).toHaveText("IC Number must be 12 digits long!");
+    await demo.locator(".ev-ic").fill("000000000000");
+    await press(demo.getByRole("button", { name: /Buy ticket/ }));
+    await expect(demo.locator(".dm-err")).toContainText("Ticket issued");
+  });
 });
