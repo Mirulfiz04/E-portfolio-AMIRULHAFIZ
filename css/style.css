@@ -686,7 +686,7 @@ html.intro-on .intro::after { content: ""; position: absolute; inset: auto 0 0; 
   :root, :root[data-theme] { --bg: #fff; --bg-2: #fff; --surface: #fff; --surface-2: #f3f4f6; --border: #d1d5db; --text: #111; --muted: #444; --accent: #006b55; --accent-2: #333; --accent-ink: #fff; color-scheme: light; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   body { font-size: 10.5pt; line-height: 1.45; background: #fff; }
-  #lessons, #evidence, #deskMode, .proof, .trophy, .cs, #meds > p:last-of-type, .topbar, .progress, .hero, .scroll-hint, #moments, #reviews, #contact, .gh, .filters, .p-cover, .p-more, .photo, .facts, .footer, dialog, .toast, #confetti, .skip, .contact .cta, .socials, .eyebrow, .muted.small { display: none !important; }
+  #lessons, #evidence, #deskMode, .proof, .trophy, .cs, #meds, .marquee, .intro-skip, .p-lesson, .topbar, .progress, .hero, .scroll-hint, #moments, #reviews, #contact, .gh, .filters, .p-cover, .p-more, .photo, .facts, .footer, dialog, .toast, #confetti, .skip, .contact .cta, .socials, .eyebrow, .muted.small { display: none !important; }
   .print-head { display: block; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 2px solid #006b55; }
   .print-head h1 { font-size: 20pt; margin: 0 0 2px; }
   .print-head p { margin: 0; font-size: 9.5pt; color: #333; }
@@ -711,11 +711,9 @@ html.intro-on .intro::after { content: ""; position: absolute; inset: auto 0 0; 
   .p-card[hidden] { display: block !important; }
   .p-body { padding: 0; display: block; }
   .p-body p { margin-bottom: 2px; }
-  .p-lesson { margin: 2px 0 4px; padding: 0; background: none; font-size: 9.5pt; }
-  .p-lesson small { display: inline; margin-right: 4px; }
   .tags { margin: 0; gap: 4px; }
   .tags li { padding: 0 5px; font-size: 8pt; }
-  .skills { grid-template-columns: repeat(2, 1fr); gap: 4px 16px; margin-top: 4px; }
+  .skills { grid-template-columns: 1fr; gap: 4px; margin-top: 4px; } /* one column: ATS parsers mix up side-by-side text */
   .skill-group h3 { margin-bottom: 2px; }
   .skill-group ul { gap: 4px; }
   .skill-group li { display: block; padding: 0; border: 0; background: none; box-shadow: none; font-size: 9.5pt; }
@@ -723,7 +721,8 @@ html.intro-on .intro::after { content: ""; position: absolute; inset: auto 0 0; 
   .skill-group h3 { padding-right: 0; }
   .sk-ico, .sk-sticker { display: none; }
   .edu { margin-top: 8px; }
-  .edu li { padding-bottom: 4px; }
+  .edu li { display: block; padding-bottom: 4px; }
+  .edu li > span { display: block; text-align: left; }
   .contact { text-align: left; padding: 0; }
   .contact .lead { display: none; }
   .proj-head { margin-bottom: 4px; }
