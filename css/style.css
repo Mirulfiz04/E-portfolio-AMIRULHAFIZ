@@ -684,6 +684,7 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
 .flow { max-width: 900px; margin: 28px auto; }
 .flow video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .flow figcaption { margin-top: 8px; text-align: center; }
+.flow .ad { border-radius: var(--radius); background: #100f17; } /* the ad's own background, shown before the poster loads */
 @media (prefers-reduced-motion: reduce) { .hero-bg { display: none; } }
 
 /* ===== Entrance (js/intro.js) and section sweep (js/motion.js) ===== */
