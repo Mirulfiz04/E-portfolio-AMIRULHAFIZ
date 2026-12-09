@@ -11,7 +11,10 @@
   <meta property="og:title" content="Amirul Hafiz — Software Engineer" />
   <meta property="og:description" content="Full-stack, mobile and applied AI. Software Engineer intern at AirDroiTech, CS (Software Development) at UTeM." />
   <meta property="og:image" content="https://mirulfiz04.github.io/E-portfolio-AMIRULHAFIZ/assets/portrait.jpg" />
+  <meta property="og:site_name" content="Amirul Hafiz" />
+  <meta property="og:locale" content="en_MY" />
   <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Amirul Hafiz — Software Engineer" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -21,7 +24,7 @@
     "worksFor": { "@type": "Organization", "name": "AirDroiTech" },
     "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universiti Teknikal Malaysia Melaka" },
     "url": "https://mirulfiz04.github.io/E-portfolio-AMIRULHAFIZ/",
-    "email": "mailto:amirul.hafiz73@gmail.com",
+    "email": "amirul.hafiz73@gmail.com",
     "knowsLanguage": ["en", "ms", "ja", "zh"],
     "knowsAbout": ["Software Engineering", "Flutter", "React", "Laravel", "TensorFlow", "IoT"],
     "sameAs": ["https://github.com/Mirulfiz04", "https://www.linkedin.com/in/mirulfiz040428/", "https://www.youtube.com/@snowice3241"]
@@ -35,7 +38,7 @@
   <!-- set theme before paint to avoid a flash -->
   <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <!-- entrance animation: once per session; skipped for reduced motion and deep links -->
-  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("intro")&&!location.hash)document.documentElement.classList.add("intro-on")}catch(e){}</script>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("intro")&&!location.hash&&!(navigator.connection&&navigator.connection.saveData))document.documentElement.classList.add("intro-on")}catch(e){}</script>
   <link rel="stylesheet" href="css/style.css?v=17" />
 
 </head>
@@ -77,12 +80,12 @@
 
   <!-- only shown when printing / saving as PDF -->
   <div class="print-head">
-    <h1>Amirul Hafiz Bin Anuar</h1>
+    <p class="print-title">Amirul Hafiz Bin Anuar</p>
     <p>Software Engineer Intern @ AirDroiTech · BCS (Software Development), UTeM · CGPA 3.62</p>
     <p>amirul.hafiz73@gmail.com · github.com/Mirulfiz04 · linkedin.com/in/mirulfiz040428 · mirulfiz04.github.io/E-portfolio-AMIRULHAFIZ</p>
   </div>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <!-- HERO -->
     <section class="hero" id="top">
       <video class="mv hero-bg" data-motion="hero" muted loop playsinline preload="none" aria-hidden="true"></video>
