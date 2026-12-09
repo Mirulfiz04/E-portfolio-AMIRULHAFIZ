@@ -30,7 +30,7 @@ const projects = [
     lessons: [
       { th: "data", t: "Check the test set before trusting the score", d: "About 75% of my merged FER2013 test faces were also in training. I wrote a dedupe script and rebuilt the split, so the accuracy I report is real." },
       { th: "sec", t: "The app is not trusted", d: "The API key ships inside every APK, so every rule lives in Postgres (RLS, triggers) or an Edge Function. A check that exists only in Dart is a convenience, not security." },
-      { th: "ship", t: "Automate the risky parts, and pin versions", d: "Six GitHub Actions jobs test every PR and ship every merge. When “latest” of the Supabase CLI broke a deploy, I pinned a known-good version." },
+      { th: "ship", t: "Automate the risky parts, and pin versions", d: "Seven GitHub Actions jobs test every PR and ship every merge. When “latest” of the Supabase CLI broke a deploy, I pinned a known-good version." },
       { th: "data", t: "Combine signals with humility", d: "Heart rate can’t tell anger from fear, so it only nudges an uncertain face reading and never overrides a confident one." },
       { th: "ship", t: "Write it down", d: "Backend, AI and training guides, plus an honest list of known limits, mean someone else can run and extend the project." }
     ],
