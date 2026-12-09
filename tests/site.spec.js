@@ -207,16 +207,46 @@ test.describe("Dialogs and terminal", () => {
     await expect(page.locator("#projectModal .viz-pause")).toBeVisible();
   });
 
-  test("the MEDS ad waits for a click: poster shown, nothing downloaded or playing until then", async ({ page, request }) => {
+  test("the MEDS ad downloads nothing until it scrolls into view, then plays muted; a visitor's pause sticks", async ({ page, request }) => {
     const fetched = [];
     page.on("request", (r) => r.url().includes("meds-ad.mp4") && fetched.push(r.url()));
     await page.goto("/");
     const ad = page.locator("#meds video.ad");
-    await ad.scrollIntoViewIfNeeded();
     await expect(ad).toHaveAttribute("controls", "");
-    await expect(ad).toHaveJSProperty("paused", true);
-    expect(await ad.evaluate((v) => v.getBoundingClientRect().height)).toBeGreaterThan(0);
+    await expect(ad).toHaveJSProperty("muted", true);
+    await page.waitForTimeout(500);
     expect(fetched).toEqual([]);
+    await ad.scrollIntoViewIfNeeded();
+    await expect(ad).toHaveJSProperty("paused", false);
+    await ad.evaluate((v) => v.pause()); // as if the visitor pressed pause
+    await page.evaluate(() => scrollTo(0, 0));
+    await ad.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await expect(ad).toHaveJSProperty("paused", true);
     for (const src of ["assets/motion/meds-ad.mp4", await ad.getAttribute("poster")]) expect((await request.get(`/${src}`)).ok(), src).toBe(true);
   });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("the MEDS ad never plays or downloads on its own", async ({ page }) => {
+      const fetched = [];
+      page.on("request", (r) => r.url().includes("meds-ad.mp4") && fetched.push(r.url()));
+      await page.goto("/");
+      const ad = page.locator("#meds video.ad");
+      await ad.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(800);
+      await expect(ad).toHaveJSProperty("paused", true);
+      expect(fetched).toEqual([]);
+    });
+  });
+});
+
+test("timeline dots light up only once the scroll line reaches them", async ({ page }) => {
+  await page.goto("/");
+  const items = page.locator(".t-item");
+  await expect(items.first()).not.toHaveClass(/\blit\b/);
+  await page.locator("#experience").scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, innerHeight * 0.3));
+  await expect(items.first()).toHaveClass(/\blit\b/);
+  await expect(items.last()).not.toHaveClass(/\blit\b/);
 });
