@@ -490,6 +490,7 @@ h2 .w > span { display: inline-block; transform-origin: left bottom; }
 .cs-stats span { font-size: 0.85rem; color: var(--muted); }
 .cs { padding: 0; overflow: hidden; }
 .cs + p { margin-top: 24px; }
+html.paused *, html.paused *::before, html.paused *::after { animation-play-state: paused !important; }
 .tabs { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
 .tabs [role="tab"] { flex: none; min-height: 40px; padding: 8px 16px; font: 500 0.92rem var(--font); color: var(--muted); background: none; border: 0; border-radius: 10px; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
 .tabs [role="tab"]:hover { color: var(--text); background: var(--surface-2); }

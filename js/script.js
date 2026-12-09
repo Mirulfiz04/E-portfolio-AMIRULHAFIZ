@@ -3,6 +3,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const root = document.documentElement;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isPaused = () => document.documentElement.classList.contains("paused"); // set by the Pause animation button (loops.js)
 root.classList.add("js");
 $("#year").textContent = new Date().getFullYear();
 
@@ -359,7 +360,7 @@ const mood = {
 /* ---------- Hero: interactive "neural net" background ---------- */
 (function net() {
   const cv = $("#net"), ctx = cv.getContext("2d");
-  let w, h, dpr, nodes = [], mouse = { x: -999, y: -999 }, running = true;
+  let w, h, dpr, nodes = [], mouse = { x: -999, y: -999 }, running = true, raf = 0;
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     w = cv.clientWidth; h = cv.clientHeight;
@@ -401,8 +402,9 @@ const mood = {
     }
     if (ringOn) { ctx.globalAlpha = 0.5 * (1 - rp); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.lineWidth = 1; }
     ctx.globalAlpha = 1;
-    if (running && !reduceMotion) requestAnimationFrame(draw);
+    if (running && !reduceMotion && !isPaused()) raf = requestAnimationFrame(draw);
   }
+  addEventListener("motion:resume", () => { cancelAnimationFrame(raf); if (running && !reduceMotion) draw(); });
   const hero = $(".hero");
   hero.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
   hero.addEventListener("pointerleave", () => { mouse.x = mouse.y = -999; });
@@ -439,17 +441,18 @@ const mood = {
   }
   const next = () => show((si + 1) % states.length);
   if (!reduceMotion) {
-    setInterval(ecgStep, 60);
-    setInterval(() => { hr.textContent = bpm + Math.round((Math.random() - 0.5) * 4); spo2.textContent = 97 + Math.round(Math.random() * 2); }, 900);
+    setInterval(() => { if (!isPaused()) ecgStep(); }, 60);
+    setInterval(() => { if (isPaused()) return; hr.textContent = bpm + Math.round((Math.random() - 0.5) * 4); spo2.textContent = 97 + Math.round(Math.random() * 2); }, 900);
   }
-  let cycle = setInterval(next, 3200);
+  const tick = () => { if (!isPaused()) next(); };
+  let cycle = setInterval(tick, 3200);
   // "Set the mood": a chosen mood stops the automatic cycle and tints the hero network (see `mood`); pressing it again resumes the cycle
   const moodBtns = $$(".mood-btn");
   moodBtns.forEach((b) => b.addEventListener("click", () => {
     const name = b.dataset.mood, again = mood.chosen === name;
     moodBtns.forEach((x) => x.setAttribute("aria-pressed", !again && x === b));
     clearInterval(cycle);
-    if (again) { mood.set(null); cycle = setInterval(next, 3200); return; }
+    if (again) { mood.set(null); cycle = setInterval(tick, 3200); return; }
     show(states.findIndex((s) => s[1] === name));
     mood.set(name);
   }));
@@ -752,10 +755,11 @@ function nextHello() {
   helloEl.classList.remove("flip"); void helloEl.offsetWidth; helloEl.classList.add("flip");
   helloEl.textContent = word;
   helloEl.title = lang;
+  helloEl.lang = { English: "en", Malay: "ms", Japanese: "ja", Mandarin: "zh" }[lang]; // the word is read in its own language
   return `${word}  <span class="d">(${lang})</span>`;
 }
 helloEl.addEventListener("click", () => { const [, lang] = hellos[(hi + 1) % hellos.length]; nextHello(); toast(`👋 ${lang}`); });
-if (!reduceMotion) setInterval(() => { if (document.activeElement !== helloEl) nextHello(); }, 4000);
+if (!reduceMotion) setInterval(() => { if (document.activeElement !== helloEl && !isPaused()) nextHello(); }, 4000);
 
 // Reserve the headline's tallest greeting + role at this width and font, so typing never moves the page below it
 function reserveHeadline() {

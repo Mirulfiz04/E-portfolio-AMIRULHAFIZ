@@ -410,9 +410,9 @@
             <input type="radio" name="rating" id="r1" value="1" /><label for="r1" title="1 star">★<span class="sr">1 star</span></label>
             </span>
           </fieldset>
-          <label>Name <input type="text" name="name" required maxlength="40" autocomplete="name" /></label>
+          <label>Name <span class="muted">(required)</span> <input type="text" name="name" required aria-required="true" maxlength="40" autocomplete="name" /></label>
           <label><span>Role <span class="muted">(optional)</span></span><input type="text" name="role" maxlength="60" autocomplete="organization-title" placeholder="e.g. Recruiter at …" /></label>
-          <label>Comment <textarea name="comment" required minlength="5" maxlength="500" rows="4" autocomplete="off"></textarea></label>
+          <label>Comment <span class="muted">(required)</span> <textarea name="comment" required aria-required="true" minlength="5" maxlength="500" rows="4" autocomplete="off"></textarea></label>
           <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button class="btn primary" type="submit">Send review</button>
           <p class="small rv-msg" id="rvMsg" role="status"></p>
@@ -441,7 +441,7 @@
   </main>
 
   <footer class="footer wrap">
-    <span>© <span id="year">2026</span> Amirul Hafiz · Hand-built with HTML, CSS &amp; JS</span>
+    <span>© <span id="year">2026</span> Amirul Hafiz · Hand-built with HTML, CSS &amp; JS (plus GSAP and Lenis for motion)</span>
     <span class="muted">Psst… try the Konami code.</span>
   </footer>
 

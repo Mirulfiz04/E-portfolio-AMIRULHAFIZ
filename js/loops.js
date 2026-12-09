@@ -13,7 +13,7 @@
   // fade the hero loop in once its first frame is really on screen, instead of popping in
   vids.forEach((v) => v.addEventListener("playing", () => v.classList.add("on"), { once: true }));
 
-  // the loops autoplay for longer than 5 s next to other content, so they need a pause control
+  // the loops, marquee, canvas and tickers all run for longer than 5 s, so one control pauses them all (WCAG 2.2.2)
   const toggles = [...document.querySelectorAll("[data-motion-toggle]")];
   toggles.forEach((b) => {
     b.hidden = reduce; // reduced motion and data saver autoplay nothing, so there is nothing to pause
@@ -21,6 +21,8 @@
       held = !held;
       toggles.forEach((x) => { x.textContent = held ? "Play animation" : "Pause animation"; });
       vids.forEach((v) => (held ? v.pause() : play(v)));
+      root.classList.toggle("paused", held); // CSS animations and the timers in script.js follow this class
+      if (!held) dispatchEvent(new Event("motion:resume"));
     });
   });
 
