@@ -46,6 +46,7 @@
       e.preventDefault();
       history.pushState(null, "", a.getAttribute("href"));
       jump(t, a.classList.contains("skip"), a.textContent.trim().slice(0, 28)); // the keyboard "Skip to content" link glides without the wipe
+      if (a.classList.contains("skip")) t.focus({ preventScroll: true }); // so the next Tab starts inside main
     });
   }
 
