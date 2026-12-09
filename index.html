@@ -250,10 +250,10 @@
       <h2 class="reveal" data-cv="MEDS case study">How I built MEDS, and what it taught me.</h2>
       <p class="lead reveal">MEDS reads emotion from three signals: your face through the camera, your heart rate from a wearable sensor, and your voice. One Flutter app, a secure Supabase backend, two on-device ML models, and a CI/CD pipeline that tests and ships every change.</p>
       <ul class="cs-stats reveal" aria-label="MEDS in numbers">
-        <li><b>~37k</b><span>lines of Dart</span></li>
-        <li><b>20</b><span>Flutter test files</span></li>
+        <li><b>~38k</b><span>lines of Dart</span></li>
+        <li><b>39</b><span>Flutter test files</span></li>
         <li><b>2</b><span>on-device models</span></li>
-        <li><b>6</b><span>automated CI/CD jobs</span></li>
+        <li><b>7</b><span>automated CI/CD jobs</span></li>
       </ul>
 
       <figure class="flow reveal">
@@ -293,6 +293,7 @@
               <div class="job" data-job="flutter">Flutter analyze + tests</div>
               <div class="job" data-job="python">Training-script self-checks</div>
               <div class="job" data-job="deno">Edge Functions type check</div>
+              <div class="job" data-job="db">Supabase security tests</div>
               <div class="job exp" data-job="ios">iOS compile check <small>(allowed to fail)</small></div>
             </div>
             <div class="stage"><span class="stage-name">CD · only if CI is green</span>
@@ -316,7 +317,7 @@
             <li><b>Faster policies.</b> I rewrote RLS policies so <code>auth.uid()</code> runs once per query instead of once per row, and merged overlapping policies.</li>
             <li><b>Indexes that match real queries</b>, such as a user’s sessions sorted newest first.</li>
             <li><b>Abuse limits.</b> 30 AI calls and 10 emails per user per hour, counted in Postgres, with a 429 response above the limit.</li>
-            <li>The Claude API key stays server-side in an Edge Function. Security tests run against the live policies.</li>
+            <li>The Claude API key stays server-side in an Edge Function. Security tests run against the live policies, and now run as their own CI job on every pull request.</li>
           </ul>
         </div>
 
