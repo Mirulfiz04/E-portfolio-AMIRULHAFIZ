@@ -257,6 +257,13 @@
       </ul>
 
       <figure class="flow reveal">
+        <video class="ad" controls muted playsinline preload="none" width="1280" height="720" poster="assets/motion/meds-ad-poster.png" aria-label="MEDS ad, 15 seconds, no sound: one check-in reads face, voice and heart rate from a phone and a watch, then shows what changed over time.">
+          <source src="assets/motion/meds-ad.mp4" type="video/mp4">
+        </video>
+        <figcaption class="muted small">The MEDS ad: modelled and animated in Blender, finished in EffectCraft (ArtCraft). Sample data; a wellness estimate, not a medical result.</figcaption>
+      </figure>
+
+      <figure class="flow reveal">
         <video class="mv" data-motion="meds" data-still muted loop playsinline preload="none" aria-hidden="true"></video>
         <button class="mo-toggle" type="button" data-motion-toggle>Pause animation</button>
         <figcaption class="muted small">Simulated data flow: ESP32 sensor → Flutter app → on-device TFLite model → Supabase → Edge Functions → Claude API → back to the app.</figcaption>

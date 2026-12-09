@@ -206,4 +206,17 @@ test.describe("Dialogs and terminal", () => {
     await expect(page.locator("#projectModal .p-viz[role=img] video")).toBeAttached();
     await expect(page.locator("#projectModal .viz-pause")).toBeVisible();
   });
+
+  test("the MEDS ad waits for a click: poster shown, nothing downloaded or playing until then", async ({ page, request }) => {
+    const fetched = [];
+    page.on("request", (r) => r.url().includes("meds-ad.mp4") && fetched.push(r.url()));
+    await page.goto("/");
+    const ad = page.locator("#meds video.ad");
+    await ad.scrollIntoViewIfNeeded();
+    await expect(ad).toHaveAttribute("controls", "");
+    await expect(ad).toHaveJSProperty("paused", true);
+    expect(await ad.evaluate((v) => v.getBoundingClientRect().height)).toBeGreaterThan(0);
+    expect(fetched).toEqual([]);
+    for (const src of ["assets/motion/meds-ad.mp4", await ad.getAttribute("poster")]) expect((await request.get(`/${src}`)).ok(), src).toBe(true);
+  });
 });
