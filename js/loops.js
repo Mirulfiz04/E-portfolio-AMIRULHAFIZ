@@ -6,6 +6,7 @@
   // data saver counts like reduced motion: no autoplaying video, the MEDS figure shows its poster only
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData === true;
   const vids = [...document.querySelectorAll("video[data-motion]")];
+  const ad = document.querySelector("video.ad");
   if (!vids.length) return;
   const url = (v) => `assets/motion/${v.dataset.motion}-${v.dataset.t}.mp4?v=2`;
   let held = false; // the visitor pressed "Pause animation"
@@ -21,6 +22,7 @@
       held = !held;
       toggles.forEach((x) => { x.textContent = held ? "Play animation" : "Pause animation"; });
       vids.forEach((v) => (held ? v.pause() : play(v)));
+      adSync();
       root.classList.toggle("paused", held); // CSS animations and the timers in script.js follow this class
       if (!held) dispatchEvent(new Event("motion:resume"));
     });
@@ -49,9 +51,21 @@
     if (!v.dataset.loaded) { v.dataset.loaded = "1"; v.src = url(v); }
     play(v);
   }), { rootMargin: "100px" });
-  document.addEventListener("visibilitychange", () => vids.forEach((v) => (document.hidden ? v.pause() : play(v))));
+  document.addEventListener("visibilitychange", () => { vids.forEach((v) => (document.hidden ? v.pause() : play(v))); adSync(); });
 
-  const start = () => vids.forEach((v) => io.observe(v));
+  // the MEDS ad (video.ad, has its own controls): plays muted while half of it is on screen, once through.
+  // A pause by the visitor sticks: scrolling away and back doesn't restart it.
+  let adIn = false, adStopped = false;
+  ad?.addEventListener("pause", () => { if (adIn && !held && !document.hidden && !ad.ended) adStopped = true; });
+  ad?.addEventListener("play", () => { adStopped = false; });
+  function adSync() {
+    if (!ad || reduce) return;
+    if (adIn && !held && !adStopped && !ad.ended && !document.hidden) ad.play().catch(() => {});
+    else if (!ad.paused) ad.pause();
+  }
+  const adIo = new IntersectionObserver(([e]) => { adIn = e.isIntersecting; adSync(); }, { threshold: 0.5 });
+
+  const start = () => { vids.forEach((v) => io.observe(v)); if (ad && !reduce) adIo.observe(ad); };
   // hold the hero loop until the entrance has finished so it doesn't compete for bandwidth
   root.classList.contains("intro-on") ? addEventListener("intro:done", start, { once: true }) : start();
 })();

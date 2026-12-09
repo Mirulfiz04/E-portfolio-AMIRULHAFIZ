@@ -1003,10 +1003,12 @@ strip.addEventListener("pointerup", () => (deskDrag = null));
 strip.addEventListener("click", (e) => { if (deskMoved) { e.stopImmediatePropagation(); deskMoved = false; } }, true);
 
 /* ---------- Timeline line fills as you scroll ---------- */
-const tl = $(".timeline");
+const tl = $(".timeline"), tItems = $$(".t-item");
 const fillTimeline = () => {
-  const r = tl.getBoundingClientRect();
-  tl.style.setProperty("--fill", Math.max(0, Math.min(1, (innerHeight * 0.6 - r.top) / r.height)).toFixed(3));
+  const r = tl.getBoundingClientRect(), reach = innerHeight * 0.6;
+  tl.style.setProperty("--fill", Math.max(0, Math.min(1, (reach - r.top) / r.height)).toFixed(3));
+  // each dot lights up once the line reaches it (the dot sits lower on desktop than on phones, so read its CSS top)
+  tItems.forEach((it) => it.classList.toggle("lit", it.getBoundingClientRect().top + parseFloat(getComputedStyle(it, "::before").top) < reach));
 };
 addEventListener("scroll", fillTimeline, { passive: true });
 fillTimeline();
