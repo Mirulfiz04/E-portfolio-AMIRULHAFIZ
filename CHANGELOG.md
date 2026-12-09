@@ -9,6 +9,7 @@ Times are **Malaysia time (UTC+8)**. Since 24 Nov 2026 every change has an issue
 
 Drafts, not merged yet. Each line belongs to its own branch: keep a line only when its branch is the one merging, and move it under that day's heading.
 
+- **Changed:** the MEDS architecture diagram now shows voice: the Flutter app node lists camera, microphone and sensor, and the on-device TFLite node lists the face and voice models ([#48](../../issues/48)) *(branch `feat/meds-voice-diagram`)*
 - **Changed:** MEDS case study brought in line with the MEDS repo: ~38k lines of Dart, 39 test files, 7 CI/CD jobs, and the new Supabase security-test job in the pipeline demo *(branch `claude/eager-albattani-3yo2ur`)*
 - **Changed:** the live-site check now proves the exact commit. The build stamps the CSS and JS links with the short commit ID, so nobody bumps `?v=` by hand ([#15](../../issues/15)) *(branch `feat/stamp-commit-sha`)*
 - **Fixed:** wheel scrolling when GSAP is blocked, the guestbook claiming a review was sent when only an email draft opened, unescaped GitHub card fields, the guestbook sort buttons hiding every project, the phone landscape menu that could not scroll, and canonical links on the old redirect pages *(branch `fix/review-findings`, last commit `d725eed`)*
