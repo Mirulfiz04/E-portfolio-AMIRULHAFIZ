@@ -113,6 +113,9 @@ kbd { font: 600 0.75rem var(--mono); padding: 1px 6px; border: 1px solid var(--b
   font: 600 0.85rem var(--mono); transition: transform 0.2s var(--ease), border-color 0.2s;
 }
 .icon-btn:hover { border-color: var(--accent); transform: rotate(-6deg); }
+#soundBtn .i-on, #soundBtn[aria-pressed="true"] .i-off { display: none; } /* speaker with waves when on, crossed speaker when off */
+#soundBtn[aria-pressed="true"] .i-on { display: block; }
+#soundBtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .i-sun { display: none; }
 :root[data-theme="light"] .i-sun { display: block; }

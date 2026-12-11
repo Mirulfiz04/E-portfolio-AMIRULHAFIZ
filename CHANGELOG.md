@@ -9,6 +9,7 @@ Times are **Malaysia time (UTC+8)**. Since 24 Nov 2026 every change has an issue
 
 Drafts, not merged yet. Each line belongs to its own branch: keep a line only when its branch is the one merging, and move it under that day's heading.
 
+- **Added:** an optional sound toggle in the header. Off by default, never plays by itself, remembered, silent under reduced motion, data saver and Pause animation. Soft ticks, a heartbeat pulse and a voice-like tone are made in the browser, so no audio file is downloaded *(branch `feat/sound-toggle`)*
 - **Fixed:** sitemap date refreshed and the home page is declared `og:type` website, since a person page needs profile fields it does not have *(branch `fix/github-cache-and-seo-bits`)*
 - **Added:** a real icon file (`assets/icon.svg`) and a web manifest, 404 page description and theme colour, and richer Person data for search engines (id, description, image) *(branch `feat/favicon-manifest-jsonld`)*
 - **Fixed:** audit quick wins: light-theme text contrast, Send review no longer covered by the trophy on phones, skip link moves focus, one h1, noindex on the old redirect pages, and the entrance video skipped on data-saver *([#50](../../pull/50), branch `fix/audit-a11y-seo-polish`)*
