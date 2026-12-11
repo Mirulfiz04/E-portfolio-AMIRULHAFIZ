@@ -113,6 +113,7 @@ kbd { font: 600 0.75rem var(--mono); padding: 1px 6px; border: 1px solid var(--b
   font: 600 0.85rem var(--mono); transition: transform 0.2s var(--ease), border-color 0.2s;
 }
 .icon-btn:hover { border-color: var(--accent); transform: rotate(-6deg); }
+.icon-btn.labeled { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 12px; }
 #soundBtn .i-on, #soundBtn[aria-pressed="true"] .i-off { display: none; } /* speaker with waves when on, crossed speaker when off */
 #soundBtn[aria-pressed="true"] .i-on { display: block; }
 #soundBtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
@@ -686,6 +687,12 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
 @media (max-width: 480px) {
   .skills { grid-template-columns: 1fr; }
   .brand-name { display: none; }
+  .icon-btn.labeled { gap: 4px; padding: 0 8px; font-size: 0.72rem; }
+  .icon-btn.labeled svg { width: 16px; height: 16px; }
+}
+@media (max-width: 340px) {
+  .icon-btn.labeled { padding: 0; width: 44px; justify-content: center; }
+  .icon-btn.labeled span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* 320px: no room, so the word stays for screen readers only */
 }
 
 /* ===== Motion videos (rendered in EffectCraft; see assets/motion/src/build.py) =====
