@@ -688,6 +688,7 @@ const cmds = {
 Software Engineer Intern @ AirDroiTech (Sep 2026 – present).
 Speaks English, Malay, Japanese and Mandarin (the last two at intermediate level).`,
   experience: () => `<span class="c">2026-09 → now</span>   Software Engineer Intern, AirDroiTech
+                  automation, CI/CD and DevOps, hardware-software integration (MQTT), Datadog, AWS
 <span class="c">2026-05 → 07</span>    Student Research Assistant, UTeM
                   micro:bit / IoT / HuskyLens workshops (Cabaran Inspirasi Inovasi Pintar 2026,
                   with onsemi and PPD Port Dickson). Mentored 2 teams, both state-level Top 3.`,
