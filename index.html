@@ -132,7 +132,7 @@
               <svg class="ecg" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><polyline id="ecg" points="" /></svg></div>
             <div><span class="muted">SpO₂</span><b><span id="medsSpo2">98</span><small>%</small></b></div>
           </div>
-          <p class="meds-foot muted">CNN on FER2013 + ESP32/MAX30102 vitals → Flutter + Supabase. <a href="#meds">Read the case study</a></p>
+          <p class="meds-foot muted">CNN on FER2013 + voice + heart rate from an ESP32/MAX30102 sensor (Wi-Fi or BLE, smartwatch coming) → Flutter + Supabase. <a href="#meds">Read the case study</a></p>
         </aside>
       </div>
       <button class="mo-toggle hero-mo" type="button" data-motion-toggle>Pause animation</button>
@@ -255,7 +255,7 @@
     <section class="section wrap" id="meds">
       <p class="eyebrow reveal">Case study · final-year project</p>
       <h2 class="reveal" data-cv="MEDS case study">How I built MEDS, and what it taught me.</h2>
-      <p class="lead reveal">MEDS reads emotion from three signals: your face through the camera, your heart rate from a wearable sensor, and your voice. One Flutter app, a secure Supabase backend, two on-device ML models, and a CI/CD pipeline that tests and ships every change.</p>
+      <p class="lead reveal">MEDS reads emotion from three signals: your face through the camera, your heart rate from a sensor (an ESP32 board over Wi-Fi or Bluetooth, with a smartwatch option being added), and your voice. One Flutter app, a secure Supabase backend, two on-device ML models, and a CI/CD pipeline that tests and ships every change.</p>
       <ul class="cs-stats reveal" aria-label="MEDS in numbers">
         <li><b>~38k</b><span>lines of Dart</span></li>
         <li><b>39</b><span>Flutter test files</span></li>
@@ -273,7 +273,7 @@
       <figure class="flow reveal">
         <video class="mv" data-motion="meds" data-still muted loop playsinline preload="none" aria-hidden="true"></video>
         <button class="mo-toggle" type="button" data-motion-toggle>Pause animation</button>
-        <figcaption class="muted small">Simulated data flow: ESP32 sensor → Flutter app → on-device TFLite model → Supabase → Edge Functions → Claude API → back to the app.</figcaption>
+        <figcaption class="muted small">Simulated data flow: heart-rate sensor → Flutter app → on-device TFLite model → Supabase → Edge Functions → Claude API → back to the app.</figcaption>
       </figure>
 
       <div class="cs card reveal">
@@ -288,7 +288,7 @@
         <div class="panel" role="tabpanel" id="p-arch" aria-labelledby="t-arch">
           <p class="muted small">Hover or tap a part to see what it does.</p>
           <div class="arch" id="arch">
-            <button type="button" class="node" data-k="sensor"><span>⌚</span>ESP32 + MAX30102</button>
+            <button type="button" class="node" data-k="sensor"><span>⌚</span>ESP32 + MAX30102<br /><small>Wi-Fi · BLE · watch</small></button>
             <button type="button" class="node" data-k="app"><span>📱</span>Flutter app<br /><small>Camera · Mic · Sensor</small></button>
             <button type="button" class="node" data-k="ml"><span>🧠</span>On-device TFLite<br /><small>Face · Voice</small></button>
             <button type="button" class="node" data-k="supa"><span>🗄️</span>Supabase<br /><small>Auth · Postgres · RLS</small></button>
@@ -341,6 +341,7 @@
             <li><b>Transfer learning</b> on MobileNetV2 / V3, exported to TFLite and run on the phone, fed 224×224 face crops from ML Kit.</li>
             <li><b>Personalisation.</b> A webcam burst tool captures my own faces per emotion; they’re aligned with MediaPipe and split by capture order, so the test set holds photos the model has never seen.</li>
             <li><b>Fusion.</b> Face probabilities are smoothed over frames, then heart-rate change from a per-session baseline nudges them as an arousal signal, with hysteresis so the label doesn’t flicker. HR corroborates the face but never overrides a confident reading.</li>
+            <li><b>Three ways to read heart rate.</b> They are sensor sources, not ML models: the ESP32 + MAX30102 board over Wi-Fi, the same board over Bluetooth LE, and a smartwatch or chest strap over the standard Bluetooth Heart Rate Service. The smartwatch path is in an open pull request and has not been tested on a real watch yet. Only the ESP32 gives SpO₂. Every source goes through the same filter before fusion.</li>
             <li><b>Voice check-in.</b> A second model trained on RAVDESS and CREMA-D, tested on speakers it never heard, blends in for 20 seconds after you answer “Are you OK?”.</li>
             <li>Training reports a confusion matrix, per-class F1, top-2 accuracy and ROC-AUC.</li>
           </ul>
