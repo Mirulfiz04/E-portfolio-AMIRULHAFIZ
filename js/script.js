@@ -23,7 +23,7 @@ const projects = [
     challenge: "A camera alone is a poor judge of emotion: lighting, angle and a straight face all fool it. I wanted a phone app that cross-checks the face against the body, while keeping each user’s data private.",
     points: [
       "Flutter app with an on-device TFLite face-emotion model (MobileNet transfer learning) and a voice-emotion model for an “Are you OK?” check-in.",
-      "ESP32 + MAX30102 sends heart rate and SpO₂; late fusion uses HR change as an arousal signal, with smoothing and hysteresis.",
+      "ESP32 + MAX30102 sends heart rate and SpO₂ over Wi-Fi or Bluetooth (a smartwatch source is in progress); late fusion uses HR change as an arousal signal, with smoothing and hysteresis.",
       "Supabase backend: Auth, Postgres with Row Level Security, and Edge Functions for Claude-powered session summaries and email export, with per-user rate limits.",
       "GitHub Actions CI/CD: Flutter tests, Python self-checks and Deno type checks on every PR; release APK and Edge Function deploy on merge.",
       "Design paper presented at ISIRA 2026."
@@ -1191,7 +1191,7 @@ tabs.forEach((t, i) => {
 
 /* ---------- MEDS case study: architecture explorer ---------- */
 const archText = {
-  sensor: "The ESP32 reads heart rate and SpO₂ from the MAX30102 and serves them over its own Wi-Fi hotspot. A native Android channel pins the app’s request to Wi-Fi so it still works while mobile data carries the internet.",
+  sensor: "The ESP32 reads heart rate and SpO₂ from the MAX30102 and serves them over its own Wi-Fi hotspot or over Bluetooth LE. On Wi-Fi, a native Android channel pins the app’s request to the hotspot so it still works while mobile data carries the internet. A third source, a smartwatch over the standard Bluetooth Heart Rate Service, is in an open pull request and untested on a real watch. Every source feeds the same filter.",
   app: "Flutter app (MVVM-style view models and services). It runs the camera, the sensor link, the voice check-in and live fusion, then saves a reading every 5 seconds.",
   ml: "Two TensorFlow Lite models run on the phone: a MobileNet face-emotion model fed 224×224 crops from ML Kit face detection, and a voice-emotion model. No video leaves the device.",
   supa: "Supabase: Auth issues a JWT, the Data API turns tables into HTTPS endpoints, and Postgres Row Level Security decides which rows each user can touch. Indexes match the app’s real queries.",
