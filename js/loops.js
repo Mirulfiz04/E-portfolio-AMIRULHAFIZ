@@ -5,6 +5,7 @@
   const root = document.documentElement;
   // data saver counts like reduced motion: no autoplaying video, the MEDS figure shows its poster only
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData === true;
+  root.classList.toggle("calm", reduce); // the voice waveform (CSS only) stands still
   const vids = [...document.querySelectorAll("video[data-motion]")];
   const ad = document.querySelector("video.ad");
   if (!vids.length) return;
