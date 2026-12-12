@@ -9,6 +9,7 @@ Times are **Malaysia time (UTC+8)**. Since 24 Nov 2026 every change has an issue
 
 Drafts, not merged yet. Each line belongs to its own branch: keep a line only when its branch is the one merging, and move it under that day's heading.
 
+- **Changed:** the header sound button now shows the word "Sound" next to the icon (icon only below 340px wide), so the visible text matches its accessible name *(branch `feat/sound-label`)*
 - **Added:** a proper link-preview image (`assets/og.png`, 1200x630, made by `scripts/make-og.mjs`), so WhatsApp, LinkedIn and X show a wide card instead of a small square portrait *(branch `feat/share-image`)*
 - **Added:** an optional sound toggle in the header. Off by default, never plays by itself, remembered, silent under reduced motion, data saver and Pause animation. Soft ticks, a heartbeat pulse and a voice-like tone are made in the browser, so no audio file is downloaded *(branch `feat/sound-toggle`)*
 - **Added:** a small voice waveform on the hero, the MEDS card and the architecture voice node. It is CSS only, stops under Pause animation, reduced motion and data saver, and is hidden from screen readers *(branch `feat/voice-waveform`)*

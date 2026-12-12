@@ -22,7 +22,8 @@ test.describe("Sound toggle", () => {
   test("is off by default, says so, and plays nothing", async ({ page }) => {
     await page.goto("/");
     await expect(btn(page)).toHaveAttribute("aria-pressed", "false");
-    await expect(btn(page)).toHaveAccessibleName("Sound effects");
+    await expect(btn(page)).toHaveAccessibleName("Sound");
+    await expect(btn(page)).toHaveText("Sound"); // label-in-name: the visible word is the accessible name
     await tab(page).scrollIntoViewIfNeeded();
     await tab(page).click();
     expect(await count(page)).toEqual({ ctx: 0, osc: 0 });
