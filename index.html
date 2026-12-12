@@ -280,6 +280,12 @@
       </figure>
 
       <figure class="flow reveal">
+        <video class="mv" data-motion="sensor" data-still muted loop playsinline preload="none" width="960" height="540" aria-hidden="true"></video>
+        <button class="mo-toggle" type="button" data-motion-toggle>Pause animation</button>
+        <figcaption class="muted small">The sensor in 3D: an ESP32 with a MAX30102, modelled and animated in Blender. An illustration, not a photo of the real board.</figcaption>
+      </figure>
+
+      <figure class="flow reveal">
         <video class="mv" data-motion="meds" data-still muted loop playsinline preload="none" aria-hidden="true"></video>
         <button class="mo-toggle" type="button" data-motion-toggle>Pause animation</button>
         <figcaption class="muted small">Simulated data flow: heart-rate sensor → Flutter app → on-device TFLite model → Supabase → Edge Functions → Claude API → back to the app.</figcaption>
