@@ -1161,6 +1161,13 @@ function unlock(k) {
 }
 renderTrophy();
 trophy.addEventListener("click", () => $("#badges").showModal());
+// on phones the CSS slides the pill out while scrolling down (class "away"), so it stops covering content
+let lastY = scrollY;
+addEventListener("scroll", () => {
+  if (Math.abs(scrollY - lastY) < 6 && scrollY > 40) return;
+  trophy.classList.toggle("away", scrollY > lastY && scrollY > 40);
+  lastY = scrollY;
+}, { passive: true });
 $("#resetBadges").addEventListener("click", () => { got = []; try { localStorage.removeItem("badges"); } catch (e) {} renderTrophy(); });
 // hook the badges into what already exists
 $("#themeBtn").addEventListener("click", () => unlock("theme"));
