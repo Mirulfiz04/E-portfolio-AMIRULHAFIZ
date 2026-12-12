@@ -9,6 +9,7 @@ Times are **Malaysia time (UTC+8)**. Since 24 Nov 2026 every change has an issue
 
 Drafts, not merged yet. Each line belongs to its own branch: keep a line only when its branch is the one merging, and move it under that day's heading.
 
+- **Fixed:** on phones, "(required)" stays on the same line as its form label, the trophy pill slides away while you scroll down so it no longer covers buttons and headings, and the terminal button no longer shows a keyboard key *(branch `fix/phone-layout`)*
 - **Changed:** the AirDroiTech internship card and the terminal `experience` command now list automation, CI/CD and DevOps, hardware and software integration over MQTT, Datadog and AWS *(branch `feat/internship-update`)*
 - **Changed:** the header sound button now shows the word "Sound" next to the icon (icon only below 340px wide), so the visible text matches its accessible name *(branch `feat/sound-label`)*
 - **Added:** a proper link-preview image (`assets/og.png`, 1200x630, made by `scripts/make-og.mjs`), so WhatsApp, LinkedIn and X show a wide card instead of a small square portrait *(branch `feat/share-image`)*

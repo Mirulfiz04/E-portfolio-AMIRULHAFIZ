@@ -571,6 +571,11 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
 .trophy { position: fixed; left: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; font: 600 0.85rem var(--mono); color: var(--text); background: color-mix(in srgb, var(--bg-2) 85%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s var(--ease); }
 .trophy:hover { transform: translateY(-2px); }
 .trophy.bump { animation: pop 0.6s var(--ease); }
+@media (max-width: 760px) {
+  .trophy.away:not(:focus-visible) { translate: 0 calc(100% + 24px); }
+}
+@media (prefers-reduced-motion: reduce) { .trophy { transition: none; } }
+@media (pointer: coarse) { [data-open-term] kbd { display: none; } } /* no keyboard to press it on */
 .badges-dlg { width: min(520px, 100% - 32px); padding: 24px; background: var(--bg-2); }
 .badges-dlg .close { position: absolute; top: 12px; right: 12px; }
 .badge-list { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
