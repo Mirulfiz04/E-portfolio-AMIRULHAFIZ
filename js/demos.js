@@ -17,8 +17,8 @@ const DEMOS = {
     mark: ["Mark the finding on the photo", "🔍", ["The image editor runs in the browser."], [["Mark the crack", "draft"]]],
     draft: ["Report status: Draft", "📝", ["Finding: crack on pipe section.", "The report is ready to submit."], [["Submit for review", "submitted"]]],
     submitted: ["Report status: Submitted", "📨", ["Only a reviewer or admin can approve it."], [["Approve as reviewer", "approved"], ["Reject as reviewer", "rejected"]]],
-    approved: ["Report status: Approved", "✅", ["The report can be exported."], [["Export PDF", "pdf"]]],
-    rejected: ["Report status: Rejected", "❌", ["The server recorded the reviewer's decision."], []],
+    approved: ["Report status: Approved", "✅", ["Reports export to PDF."], [["Export PDF", "pdf"]]],
+    rejected: ["Report status: Rejected", "❌", ["Reports export to PDF."], [["Export PDF", "pdf"]]],
     pdf: ["PDF exported", "📄", ["The finished report, with the marked photo."], []]
   },
   suptulang: {

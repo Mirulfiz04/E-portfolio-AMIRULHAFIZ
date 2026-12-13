@@ -344,6 +344,7 @@ dialog[open]::backdrop { opacity: 1; }
 .demo-art { font-size: 2.2rem; line-height: 1.3; animation: demo-pop 0.45s var(--ease); }
 .demo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; }
 @keyframes demo-pop { from { transform: scale(0.6) rotate(-6deg); } }
+html.paused .demo-art { animation: none; }
 @media (prefers-reduced-motion: reduce) { .demo-art { animation: none; } }
 .m-body ul.points { padding-left: 1.2em; color: var(--muted); }
 .m-body ul.points li { margin-bottom: 6px; }

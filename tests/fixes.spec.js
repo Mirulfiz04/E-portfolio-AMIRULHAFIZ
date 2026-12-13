@@ -276,6 +276,7 @@ test("every demo is labelled, and each button leads to a step that exists", asyn
   for (const id of PROJECTS) {
     await openDetails(page, id);
     await expect(page.locator("#mBody .demo-tag")).toContainText(/simulated data/);
+    expect(await page.locator("#projectModal").evaluate((m) => m.scrollWidth - m.clientWidth), id).toBe(0);
     await page.locator("#projectModal .close").click();
   }
 });
@@ -299,4 +300,34 @@ test("a demo steps forward and back by keyboard, keeps focus, and fits the scree
   await press("Start over");
   await expect(step).toContainText("Step 1");
   expect(await page.locator("#projectModal").evaluate((m) => m.scrollWidth - m.clientWidth)).toBe(0);
+});
+
+test("demo pictures are not frozen mid-pop while animations are paused", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.documentElement.classList.add("paused"));
+  await openDetails(page, "sims");
+  await expect(page.locator("#mBody .demo-art")).toHaveCSS("animation-name", "none");
+});
+
+test("project card text is readable in the light theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  const worst = await page.evaluate(() => {
+    const rgba = (c) => { // computed colours come back as rgb() or color(srgb ...)
+      const n = c.match(/[\d.]+/g).map(Number), k = c.startsWith("color(") ? 255 : 1;
+      return [n[0] * k, n[1] * k, n[2] * k, n[3] ?? 1];
+    };
+    const over = (top, under) => under.map((u, i) => top[i] * top[3] + u * (1 - top[3]));
+    const lum = (c) => c.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    return Math.min(...[...document.querySelectorAll(".p-body p:not(.p-lesson), .p-body .tags li")].map((el) => {
+      const chain = [];
+      for (let e = el; e; e = e.parentElement) chain.unshift(e);
+      const opacity = chain.reduce((o, e) => o * getComputedStyle(e).opacity, 1);
+      const bg = chain.reduce((b, e) => over(rgba(getComputedStyle(e).backgroundColor), b), [255, 255, 255]);
+      const fg = rgba(getComputedStyle(el).color);
+      const [hi, lo] = [lum(over([...fg.slice(0, 3), fg[3] * opacity], bg)), lum(bg)].sort((a, b) => b - a);
+      return (hi + 0.05) / (lo + 0.05);
+    }));
+  });
+  expect(worst).toBeGreaterThanOrEqual(4.5);
 });
