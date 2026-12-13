@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "width": 1024,
+    "height": 576,
+    "length": 49,
+    "steps": 20,
+    "cfg": 5,
+    "shift": 8,
+    "sampler": "uni_pc",
+    "scheduler": "simple",
+    "seed": 7
+  },
+  "style": {
+    "dark": "A clean glossy 3D toy-style illustration with soft studio lighting and teal and indigo accents, floating on a perfectly flat pure black background. The camera is locked and never moves. Every object keeps exactly the same shape, colour and position layout as in the first frame. Smooth, gentle, playful motion that returns towards where it started.",
+    "light": "A clean glossy 3D toy-style illustration with soft studio lighting and teal and indigo accents, floating on a perfectly flat pure white background. The camera is locked and never moves. Every object keeps exactly the same shape, colour and position layout as in the first frame. Smooth, gentle, playful motion that returns towards where it started."
+  },
+  "negative": "camera movement, zoom, pan, rotation of the whole scene, scene cut, new objects, extra objects, objects disappearing, morphing, melting, warping, deformed shapes, text, letters, numbers, watermark, logo, people, hands, background change, gradient background, haze, smoke filling the frame, flicker, noise, blurry, low quality, shaking",
+  "motion": {
+    "meds": "The seven round emotion faces bob softly up and down one after another around the phone and each blinks once. The red heart above the phone beats twice. The glowing face-scan brackets on the screen pulse, and the rings on the floor ripple outwards.",
+    "ipetro": "The teal magnifying glass glides slowly across the pipe and hovers over the red crack. Two small teal dots travel from the photo to the report page. The green check seal on the report gives a happy little bounce.",
+    "suptulang": "Two thin separate wisps of white steam rise from the soup and sway like fine ribbons, staying slim and never merging into a cloud. The soup surface ripples. The white spoon makes one clear stirring circle inside the bowl. On the screen the orange, teal and green bars slide wider and narrower one after another. The two small teal dots hop in a high arc from the table card to the screen.",
+    "nanadash": "The delivery truck drives gently towards the house, bouncing on its suspension while its wheels turn and the road dashes slide past. Small coloured parcels drop into the shopping cart on the phone.",
+    "clinic": "Small glowing dots travel along the line from the left monitor through the server and database to the right monitor. The status lights on the server blink in turn. The red cross on top bobs softly.",
+    "sims": "The cardboard boxes ride smoothly along the conveyor belt and pass under the scanner, which flashes a thin beam. The three stock bars shrink a little. The orange warning triangle pulses.",
+    "network": "Small glowing data packets run along the cables between the three buildings in both directions. The windows of the buildings light up in turn. The rings under the buildings pulse.",
+    "farmintel": "The bruised fruit gives a small wobble. Signals light up the neural network nodes from left to right along its connections. The red cross badge pops and bounces once.",
+    "events": "The orange ticket floats and tilts in the air. Small green dots fly from the ticket towards the chart. The four bars of the chart rise one after another."
+  },
+  "runs": [
+    "suptulang dark seed=7, 1024x576, 20 steps, 13 min: steam turned into blobs (the older suptulang prompt, which asked for soft steam curls, a gentle stir and bars lighting up)",
+    "meds dark seed=7, 1024x576, 20 steps, 11 min: one face vanished, stray discs flew across the frame",
+    "suptulang dark seed=11, 1024x576, 20 steps, 11 min: steam and dots vanished, nearly still",
+    "nanadash dark seed=23, 1024x576, 30 steps, 28 min: van and house deformed or vanished, faded to black",
+    "suptulang light seed=31, 1280x704, 20 steps, 36 min: much cleaner, but the dots left the frame, bars and face stayed still, loop does not join"
+  ]
+}
