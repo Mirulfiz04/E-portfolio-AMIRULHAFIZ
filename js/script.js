@@ -481,6 +481,18 @@ const vizAlt = {
   farmintel: "Animation: a fruit photo passes through a small neural network, which labels it healthy or rotten with a confidence score.",
   events: "Animation: a ticket is sold, the sold counter rises and the sales bars grow."
 };
+// A second, 3D loop further down the popup, rendered in Blender (assets/motion/src/projects3d.py). MEDS has its own two in the case study.
+const scene3d = {
+  ipetro: "a photo of a cracked pipe under a magnifier, turning into an approved report",
+  suptulang: "a table QR code, a bowl of sup tulang and a kitchen screen filling with the order",
+  nanadash: "items dropping into a phone cart and a delivery van on its way to a house",
+  clinic: "a patient phone and a doctor phone exchanging a booking through a server and database",
+  sims: "barcoded boxes passing a scanner while stock bars fall and a low-stock warning flashes",
+  network: "a head office and two branches exchanging data packets",
+  farmintel: "fresh and rotten fruit passing through a neural network to a tick or a cross",
+  events: "a ticket and a sales chart that grows"
+};
+const d3Box = (p) => scene3d[p.id] ? `<figure class="flow m-3d"><video class="mv" data-d3="${p.id}" muted loop playsinline preload="none" width="768" height="432" aria-hidden="true"></video><button class="mo-toggle" type="button"${vizOk ? "" : " hidden"}>Pause animation</button><figcaption class="muted">In 3D: ${scene3d[p.id]}. An illustration made in Blender, not a screenshot of the project.</figcaption></figure>` : "";
 const vizOk = !reduceMotion && navigator.connection?.saveData !== true;
 const vizBox = (p) => vizOk && vizAlt[p.id] ? `<div class="p-viz" role="img" aria-label="${vizAlt[p.id]}"><video class="mv" data-proj="${p.id}" muted loop playsinline preload="none" aria-hidden="true"></video></div>` : "";
 const cover = (p) => `<div class="p-cover">${p.img ? `<img src="${p.img}" alt="" loading="lazy" />` : `<span class="emoji" aria-hidden="true">${p.emoji}</span>`}${vizBox(p)}${p.award ? `<span class="p-award">${p.award}</span>` : ""}</div>`;
@@ -557,6 +569,29 @@ moreBtn.addEventListener("click", () => { lessonsOpen = true; lessonList.classLi
 renderLessons("all");
 
 const modal = $("#projectModal");
+let stop3d = () => {};
+function mount3d() { // loads and plays only while on screen; reduced motion and data saver get the poster
+  stop3d();
+  const v = $("#mBody .m-3d video");
+  if (!v) return;
+  const b = $("#mBody .m-3d button"), ac = new AbortController();
+  let on = false, held = root.classList.contains("paused"); // the page-wide "Pause animation" applies here too
+  const paint = () => {
+    const t = currentTheme(), base = `assets/motion/d3-${v.dataset.d3}`;
+    if (v.dataset.mv !== t) { v.dataset.mv = t; v.poster = `${base}-poster-${t}.jpg`; v.removeAttribute("src"); v.load(); }
+    b.textContent = held ? "Play animation" : "Pause animation";
+    if (!vizOk || held || !on || document.hidden) return v.pause();
+    if (!v.getAttribute("src")) v.src = `${base}-${t}.mp4?v=1`;
+    v.play().catch(() => {});
+  };
+  const io = new IntersectionObserver((es) => { on = es.at(-1).isIntersecting; paint(); });
+  io.observe(v);
+  b.addEventListener("click", () => { held = !held; paint(); });
+  for (const ev of ["themechange", "visibilitychange"]) document.addEventListener(ev, paint, { signal: ac.signal });
+  paint();
+  stop3d = () => { io.disconnect(); ac.abort(); v.pause(); };
+}
+modal.addEventListener("close", () => { if (!modal.open) stop3d(); });
 function vizPlay(v) {
   if (!v) return;
   const t = currentTheme();
@@ -597,6 +632,7 @@ function openProject(id, fromCard = null) { // fromCard: the card whose Details 
       <p>${p.challenge}</p>
       <h3 class="m-h">🛠️ What I built</h3>
       <ul class="points">${p.points.map((x) => `<li>${x}</li>`).join("")}</ul>
+      ${d3Box(p)}
       <div class="m-learned"><h3>💡 What it taught me</h3>
         <ol>${p.lessons.map((l) => `<li><b>${l.t}</b> <span class="th">${themes[l.th]}</span><br />${l.d}</li>`).join("")}</ol></div>
       <ul class="tags">${p.tags.map((t) => `<li>${t}</li>`).join("")}</ul>
@@ -606,6 +642,7 @@ function openProject(id, fromCard = null) { // fromCard: the card whose Details 
     </div>`;
   $$("dialog[open]").forEach((d) => d.close());
   modal.showModal();
+  mount3d();
   const box = $("#mBody .p-viz");
   if (box) { // opened on purpose, so it autoplays, with a pause control (it loops for longer than 5 s)
     box.insertAdjacentHTML("beforeend", '<button class="mo-toggle viz-pause" type="button" aria-label="Pause animation">Pause</button>'); // short visible label: the phone visual is small

@@ -219,6 +219,44 @@ for (const [name, word] of [["sensor", "ESP32"], ["emotion", "Emotion detection"
   });
 }
 
+const PROJECTS_3D = ["ipetro", "suptulang", "nanadash", "clinic", "sims", "network", "farmintel", "events"];
+const openDetails = async (page, id) => {
+  await page.locator(`.p-more[data-open-project="${id}"]`).click();
+  return page.locator("#mBody .m-3d video");
+};
+
+test("every project but MEDS has a 3D loop with its four files", async ({ page, request }) => {
+  await page.goto("/");
+  for (const id of PROJECTS_3D) {
+    for (const theme of ["dark", "light"]) {
+      for (const f of [`d3-${id}-${theme}.mp4`, `d3-${id}-poster-${theme}.jpg`]) expect((await request.get(`/assets/motion/${f}`)).status(), f).toBe(200);
+    }
+    await openDetails(page, id);
+    await expect(page.locator("#mBody .m-3d figcaption")).toContainText("illustration");
+    await page.locator("#projectModal .close").click();
+  }
+});
+
+test("a popup's 3D loop loads when scrolled to and can be paused", async ({ page }) => {
+  await page.goto("/");
+  const video = await openDetails(page, "events");
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveAttribute("src", /d3-events-(dark|light)\.mp4/);
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(false);
+  await page.locator("#mBody .m-3d button").click();
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(true);
+});
+
+test("reduced motion shows only the still of a popup's 3D loop", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const video = await openDetails(page, "sims");
+  await video.scrollIntoViewIfNeeded();
+  await expect(video).toHaveAttribute("poster", /d3-sims-poster-(dark|light)\.jpg/);
+  await expect(video).not.toHaveAttribute("src", /./);
+  await expect(page.locator("#mBody .m-3d button")).toBeHidden();
+});
+
 test("on a phone only the 3D loop that is on screen plays", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
