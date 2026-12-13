@@ -17,7 +17,6 @@ const projects = [
     title: "MEDS: Multimodal Emotion Detection System",
     cats: ["ai", "mobile"],
     featured: true,
-    emoji: "🧠💓",
     award: "Paper @ ISIRA 2026",
     blurb: "Final-year project. Reads emotion from face, heart rate and voice, with a hardened Supabase backend and a CI/CD pipeline that tests and ships every change.",
     challenge: "A camera alone is a poor judge of emotion: lighting, angle and a straight face all fool it. I wanted a phone app that cross-checks the face against the body, while keeping each user’s data private.",
@@ -118,7 +117,6 @@ const projects = [
     id: "clinic",
     title: "Clinic Management System",
     cats: ["design"],
-    emoji: "🏥",
     blurb: "Distributed-applications project: Java Swing desktop clients for patients and doctors, talking to a REST server over HTTP.",
     challenge: "Paper appointment books cause double bookings and scattered patient records. Build one server that patient and doctor apps share.",
     points: [
@@ -141,7 +139,6 @@ const projects = [
     id: "sims",
     title: "SIMS: Smart Inventory Management System",
     cats: ["design"],
-    emoji: "📦",
     blurb: "Software Requirement & Design project: the full specification and design of an inventory system for small and medium retail businesses.",
     challenge: "Manual stock-taking causes errors, stockouts and overstocking. Specify a system that fixes it before writing any code.",
     points: [
@@ -161,7 +158,6 @@ const projects = [
     id: "network",
     title: "Enterprise Network Design",
     cats: ["design"],
-    emoji: "🌐",
     blurb: "Data Communication & Networking project: a secure, scalable network for a company headquarters and two branches, built and tested in Cisco Packet Tracer.",
     challenge: "Connect a multi-floor headquarters and two branch offices so the network is secure today and can grow tomorrow.",
     points: [
@@ -468,21 +464,10 @@ const mood = {
 
 /* ---------- Projects ---------- */
 const list = $("#projectList");
-/* ---------- Project visuals: a looping motion graphic per project (hover on cards, autoplay in the popup) ---------- */
-// Built with EffectCraft (assets/motion/src/projects.py). Reduced motion and data saver keep the still cover instead.
-const vizAlt = {
-  meds: "Animation: a face scan and a heart-rate reading flow into a fusion step that outputs an emotion and a confidence score.",
-  ipetro: "Animation: an inspection photo gets a crack marked, becomes a report, and the report moves from draft to submitted to approved.",
-  suptulang: "Animation: a table's QR code is scanned, the order appears on the kitchen display, and the staff screen marks it paid.",
-  nanadash: "Animation: items go into a phone app's cart, then a delivery van drives from the shop to the customer.",
-  clinic: "Animation: a patient app books a slot through the server and database, and the doctor app receives the new appointment.",
-  sims: "Animation: boxes ride a conveyor past a barcode scanner, the stock count drops and a low-stock alert triggers a purchase order.",
-  network: "Animation: a head office and two branches, shown in 3D, exchange data packets over the wide-area network.",
-  farmintel: "Animation: a fruit photo passes through a small neural network, which labels it healthy or rotten with a confidence score.",
-  events: "Animation: a ticket is sold, the sold counter rises and the sales bars grow."
-};
-// A second, 3D loop further down the popup, rendered in Blender (assets/motion/src/projects3d.py). MEDS has its own two in the case study.
-const scene3d = {
+/* ---------- Project visuals: a 3D scene per project (still on the card, loops on hover or focus, autoplays in the popup) ---------- */
+// Rendered in Blender (assets/motion/src/projects3d.py; MEDS reuses emotion3d.py). Reduced motion and data saver keep the still.
+const scenes = {
+  meds: "a phone scanning a face, with a heart and the seven emotions around it",
   ipetro: "a photo of a cracked pipe under a magnifier, turning into an approved report",
   suptulang: "a table QR code, a bowl of sup tulang and a kitchen screen filling with the order",
   nanadash: "items dropping into a phone cart and a delivery van on its way to a house",
@@ -492,10 +477,13 @@ const scene3d = {
   farmintel: "fresh and rotten fruit passing through a neural network to a tick or a cross",
   events: "a ticket and a sales chart that grows"
 };
-const d3Box = (p) => scene3d[p.id] ? `<figure class="flow m-3d"><video class="mv" data-d3="${p.id}" muted loop playsinline preload="none" width="768" height="432" aria-hidden="true"></video><button class="mo-toggle" type="button"${vizOk ? "" : " hidden"}>Pause animation</button><figcaption class="muted">In 3D: ${scene3d[p.id]}. An illustration made in Blender, not a screenshot of the project.</figcaption></figure>` : "";
+const poster = (id, t) => `assets/motion/d3-${id}-poster-${t}.jpg`;
 const vizOk = !reduceMotion && navigator.connection?.saveData !== true;
-const vizBox = (p) => vizOk && vizAlt[p.id] ? `<div class="p-viz" role="img" aria-label="${vizAlt[p.id]}"><video class="mv" data-proj="${p.id}" muted loop playsinline preload="none" aria-hidden="true"></video></div>` : "";
-const cover = (p) => `<div class="p-cover">${p.img ? `<img src="${p.img}" alt="" loading="lazy" />` : `<span class="emoji" aria-hidden="true">${p.emoji}</span>`}${vizBox(p)}${p.award ? `<span class="p-award">${p.award}</span>` : ""}</div>`;
+const vizBox = (p) => vizOk ? `<div class="p-viz"><video class="mv" data-proj="${p.id}" muted loop playsinline preload="none" aria-hidden="true"></video></div>` : "";
+const cover = (p) => {
+  const t = currentTheme();
+  return `<div class="p-cover"><img class="mv" data-art="${p.id}" data-mv="${t}" src="${poster(p.id, t)}" alt="Illustration: ${scenes[p.id]}" loading="lazy" />${vizBox(p)}${p.award ? `<span class="p-award">${p.award}</span>` : ""}</div>`;
+};
 list.innerHTML = projects.map((p) => `
   <article class="card p-card reveal${p.featured ? " featured" : ""}" data-cats="${p.cats.join(" ")}">
     ${cover(p)}
@@ -569,33 +557,10 @@ moreBtn.addEventListener("click", () => { lessonsOpen = true; lessonList.classLi
 renderLessons("all");
 
 const modal = $("#projectModal");
-let stop3d = () => {};
-function mount3d() { // loads and plays only while on screen; reduced motion and data saver get the poster
-  stop3d();
-  const v = $("#mBody .m-3d video");
-  if (!v) return;
-  const b = $("#mBody .m-3d button"), ac = new AbortController();
-  let on = false, held = root.classList.contains("paused"); // the page-wide "Pause animation" applies here too
-  const paint = () => {
-    const t = currentTheme(), base = `assets/motion/d3-${v.dataset.d3}`;
-    if (v.dataset.mv !== t) { v.dataset.mv = t; v.poster = `${base}-poster-${t}.jpg`; v.removeAttribute("src"); v.load(); }
-    b.textContent = held ? "Play animation" : "Pause animation";
-    if (!vizOk || held || !on || document.hidden) return v.pause();
-    if (!v.getAttribute("src")) v.src = `${base}-${t}.mp4?v=1`;
-    v.play().catch(() => {});
-  };
-  const io = new IntersectionObserver((es) => { on = es.at(-1).isIntersecting; paint(); });
-  io.observe(v);
-  b.addEventListener("click", () => { held = !held; paint(); });
-  for (const ev of ["themechange", "visibilitychange"]) document.addEventListener(ev, paint, { signal: ac.signal });
-  paint();
-  stop3d = () => { io.disconnect(); ac.abort(); v.pause(); };
-}
-modal.addEventListener("close", () => { if (!modal.open) stop3d(); });
 function vizPlay(v) {
   if (!v) return;
   const t = currentTheme();
-  if (v.dataset.t !== t) { v.dataset.t = t; v.dataset.mv = t; v.src = `assets/motion/proj-${v.dataset.proj}-${t}.mp4?v=1`; } // only the active theme's file is fetched
+  if (v.dataset.t !== t) { v.dataset.t = t; v.dataset.mv = t; v.src = `assets/motion/d3-${v.dataset.proj}-${t}.mp4?v=1`; } // only the active theme's file is fetched
   v.play().then(() => v.parentElement.classList.add("on")).catch(() => {});
 }
 function vizStop(v) {
@@ -613,18 +578,24 @@ if (vizOk && matchMedia("(hover: hover)").matches) {
     card.addEventListener("focusout", () => vizStop(v));
   });
 }
-document.addEventListener("themechange", () => $$(".p-viz video").forEach((v) => {
-  if (!v.dataset.t || v.dataset.t === currentTheme()) return;
-  const wasPlaying = !v.paused;
-  v.dataset.t = ""; // forces the other theme's file on the next play
-  if (wasPlaying) vizPlay(v);
-}));
+document.addEventListener("themechange", () => {
+  const t = currentTheme();
+  $$("img[data-art]").forEach((img) => { img.dataset.mv = t; img.src = poster(img.dataset.art, t); });
+  $$(".p-viz video").forEach((v) => {
+    if (!v.dataset.t || v.dataset.t === t) return;
+    const wasPlaying = !v.paused;
+    v.dataset.t = ""; // forces the other theme's file on the next play
+    if (wasPlaying) vizPlay(v);
+  });
+});
+sysLight.addEventListener("change", () => document.dispatchEvent(new Event("themechange"))); // the stills follow the system theme too
 document.addEventListener("error", (e) => { if (e.target.matches?.(".p-viz video")) e.target.parentElement.classList.remove("on"); }, true); // a file that fails to load leaves the still cover showing
 modal.addEventListener("close", () => vizStop($("#mBody .p-viz video")));
 function openProject(id, fromCard = null) { // fromCard: the card whose Details button was pressed; any other way in keeps today's entrance
   const p = projects.find((x) => x.id === id);
   if (!p) return false;
   $("#mBody").innerHTML = `${cover(p)}
+    <p class="m-note muted">An illustration made in Blender, not a screenshot of the project.</p>
     <div class="m-body">
       <h2 id="mTitle">${p.title}</h2>
       <p class="muted">${p.blurb}</p>
@@ -632,7 +603,8 @@ function openProject(id, fromCard = null) { // fromCard: the card whose Details 
       <p>${p.challenge}</p>
       <h3 class="m-h">🛠️ What I built</h3>
       <ul class="points">${p.points.map((x) => `<li>${x}</li>`).join("")}</ul>
-      ${d3Box(p)}
+      <section class="demo" aria-labelledby="demoH"></section>
+      ${p.img ? `<figure class="flow m-shot"><img src="${p.img}" alt="Screenshot from ${p.title}" loading="lazy" /><figcaption class="muted">Screenshot from the project.</figcaption></figure>` : ""}
       <div class="m-learned"><h3>💡 What it taught me</h3>
         <ol>${p.lessons.map((l) => `<li><b>${l.t}</b> <span class="th">${themes[l.th]}</span><br />${l.d}</li>`).join("")}</ol></div>
       <ul class="tags">${p.tags.map((t) => `<li>${t}</li>`).join("")}</ul>
@@ -642,18 +614,18 @@ function openProject(id, fromCard = null) { // fromCard: the card whose Details 
     </div>`;
   $$("dialog[open]").forEach((d) => d.close());
   modal.showModal();
-  mount3d();
+  window.mountDemo?.($("#mBody .demo"), p.id); // optional: an older cached index.html has no demos.js
   const box = $("#mBody .p-viz");
   if (box) { // opened on purpose, so it autoplays, with a pause control (it loops for longer than 5 s)
     box.insertAdjacentHTML("beforeend", '<button class="mo-toggle viz-pause" type="button" aria-label="Pause animation">Pause</button>'); // short visible label: the phone visual is small
     const v = $("video", box), b = $(".viz-pause", box);
+    const label = (playing) => { b.textContent = playing ? "Pause" : "Play"; b.setAttribute("aria-label", playing ? "Pause animation" : "Play animation"); };
     b.addEventListener("click", () => {
       const play = v.paused;
       if (play) vizPlay(v); else { vizStop(v); box.classList.add("on"); } // paused keeps the current frame on show
-      b.textContent = play ? "Pause" : "Play";
-      b.setAttribute("aria-label", play ? "Pause animation" : "Play animation");
+      label(play);
     });
-    vizPlay(v);
+    if (root.classList.contains("paused")) label(false); else vizPlay(v); // the page-wide "Pause animation" applies here too
   }
   if (fromCard && !reduceMotion) {
     // grow out of the pressed card: origin at the card's centre, scale 0.94 -> 1 and opacity, instead of the CSS "rise"

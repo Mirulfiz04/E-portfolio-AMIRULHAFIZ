@@ -201,9 +201,10 @@ test.describe("Dialogs and terminal", () => {
   test("every project has a visual, and its popup carries a described one with a pause control", async ({ page, press }) => {
     await page.goto("/");
     const cards = await page.locator(".p-card").count();
-    await expect(page.locator(".p-card .p-viz[role=img] video[data-proj]")).toHaveCount(cards);
+    await expect(page.locator(".p-card .p-cover img[alt^='Illustration: ']")).toHaveCount(cards);
+    await expect(page.locator(".p-card .p-viz video[data-proj]")).toHaveCount(cards);
     await press(page.locator(".p-more").first());
-    await expect(page.locator("#projectModal .p-viz[role=img] video")).toBeAttached();
+    await expect(page.locator("#projectModal .p-viz video")).toBeAttached();
     await expect(page.locator("#projectModal .viz-pause")).toBeVisible();
   });
 
