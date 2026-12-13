@@ -197,3 +197,13 @@ test.describe("Typing headline (B-13)", () => {
     }
   });
 });
+
+test("the 3D emotion loop has all four files and is described as an illustration", async ({ page, request }) => {
+  await page.goto("/");
+  const figure = page.locator('figure:has(video[data-motion="emotion"])');
+  await expect(figure.locator("figcaption")).toContainText("illustration");
+  await expect(figure.locator("figcaption")).not.toContainText("ESP32");
+  for (const t of ["dark", "light"]) {
+    for (const f of [`emotion-${t}.mp4`, `emotion-poster-${t}.png`]) expect((await request.get(`/assets/motion/${f}`)).status(), f).toBe(200);
+  }
+});
