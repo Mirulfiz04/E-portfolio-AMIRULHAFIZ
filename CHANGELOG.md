@@ -9,6 +9,7 @@ Times are **Malaysia time (UTC+8)**. Since 24 Nov 2026 every change has an issue
 
 Drafts, not merged yet. Each line belongs to its own branch: keep a line only when its branch is the one merging, and move it under that day's heading.
 
+- **Added:** two 3D loops in the MEDS case study, rendered in Blender: the ESP32 heart-rate sensor (`assets/motion/src/sensor3d.py`) and a phone scanning a face with the seven emotion classes around it (`emotion3d.py`). Light and dark versions; poster only under reduced motion and data saver; the loops now start only once they are on screen *(branch `feat/hero-3d`)*
 - **Fixed:** on phones, "(required)" stays on the same line as its form label, the trophy pill slides away while you scroll down so it no longer covers buttons and headings, and the terminal button no longer shows a keyboard key *(branch `fix/phone-layout`)*
 - **Changed:** the AirDroiTech internship card and the terminal `experience` command now list automation, CI/CD and DevOps, hardware and software integration over MQTT, Datadog and AWS *(branch `feat/internship-update`)*
 - **Changed:** the header sound button now shows the word "Sound" next to the icon (icon only below 340px wide), so the visible text matches its accessible name *(branch `feat/sound-label`)*
