@@ -9,6 +9,7 @@ Times are **Malaysia time (UTC+8)**. Since 24 Nov 2026 every change has an issue
 
 Drafts, not merged yet. Each line belongs to its own branch: keep a line only when its branch is the one merging, and move it under that day's heading.
 
+- **Fixed:** on iPhone Safari, the 3D loops in the project popups no longer sit in a black box *(branch `fix/ios-loop-box`)*
 - **Added:** a 3D loop in the Details popup of each of the other eight projects, rendered in Blender (`assets/motion/src/projects3d.py`), next to the existing 2D one. Light and dark versions; poster only under reduced motion and data saver *(branch `feat/projects-3d`)*
 - **Added:** two 3D loops in the MEDS case study, rendered in Blender: the ESP32 heart-rate sensor (`assets/motion/src/sensor3d.py`) and a phone scanning a face with the seven emotion classes around it (`emotion3d.py`). Light and dark versions; poster only under reduced motion and data saver; the loops now start only once they are on screen *(branch `feat/hero-3d`)*
 - **Fixed:** on phones, "(required)" stays on the same line as its form label, the trophy pill slides away while you scroll down so it no longer covers buttons and headings, and the terminal button no longer shows a keyboard key *(branch `fix/phone-layout`)*

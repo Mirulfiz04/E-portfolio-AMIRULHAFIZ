@@ -233,6 +233,10 @@ test("every project but MEDS has a 3D loop with its four files", async ({ page, 
     }
     await openDetails(page, id);
     await expect(page.locator("#mBody .m-3d figcaption")).toContainText("illustration");
+    // iOS Safari shows a black box unless the loop's own frame has the popup's background to blend with
+    const modalBg = await page.locator("#projectModal").evaluate((el) => getComputedStyle(el).backgroundColor);
+    await expect(page.locator("#mBody .m-3d")).toHaveCSS("background-color", modalBg);
+    await expect(page.locator("#mBody .m-3d")).toHaveCSS("isolation", "isolate");
     await page.locator("#projectModal .close").click();
   }
 });
