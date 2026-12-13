@@ -153,6 +153,43 @@ def phone(loc, c):
     return g
 
 
+# ---------- the shared character: every scene's main object has a face, bounces, and sparkles when its result shows ----------
+
+def face(parent, loc, c, size=1.0, sad=False, blink=0.3):
+    """Two blinking eyes and a mouth on the camera side (-Y) of parent; size 1 is about one unit wide."""
+    g = group(loc)
+    g.parent = parent
+    for x in (-0.24, 0.24):
+        eye = group((x * size, 0, 0.1 * size))
+        eye.parent = g
+        ball((0, 0, 0), 0.17 * size, c["white"], eye, (1, 0.35, 1.15))
+        ball((0.02 * size, -0.07 * size, -0.015 * size), 0.085 * size, c["ink"], eye, (1, 0.4, 1.15))
+        ball((0.05 * size, -0.11 * size, 0.035 * size), 0.028 * size, c["white"], eye)
+        anim(eye, "scale", lambda t: (1, 1, max(0.08, 1 - pulse(t, blink, 0.025) - pulse(t, (blink + 0.55) % 1, 0.025))))
+    lift = 0.11 if sad else -0.11
+    tube([(k * 0.055 * size, -0.02 * size, (-0.19 - lift * (k / 3) ** 2 + max(lift, 0)) * size) for k in range(-3, 4)], 0.033 * size, c["ink"], g)
+    return g
+
+
+def bounce(o, amount=0.06, beats=2):
+    """Squash and stretch: taller as it gets thinner."""
+    def size(t):
+        k = amount * math.sin(TAU * beats * t)
+        return (1 - 0.6 * k, 1 - 0.6 * k, 1 + k)
+    anim(o, "scale", size)
+
+
+def sparkles(c, spots, at=0.66):
+    """Four-point stars that pop one after another around the moment the poster is taken."""
+    for i, (x, y, z, r) in enumerate(spots):
+        g = group((x, y, z))
+        ball((0, 0, 0), r, c["spark"], g, (0.2, 0.2, 1))
+        ball((0, 0, 0), r, c["spark"], g, (1, 0.2, 0.2))
+        phase = (at + (i - 1) * 0.09) % 1
+        anim(g, "scale", lambda t, phase=phase: (max(0.001, pulse(t, phase, 0.11)),) * 3)
+        anim(g, "rotation_euler", lambda t: (0, TAU * t, 0))
+
+
 # ---------- scenes ----------
 
 def ipetro(c):
@@ -172,11 +209,13 @@ def ipetro(c):
     box((0, -0.08, 0.95), (1.4, 0.04, 0.22), c["accent"], report, 0.02)
     for i, w in enumerate((1.4, 1.1, 1.3)):
         box((-(1.4 - w) / 2, -0.08, 0.45 - i * 0.34), (w, 0.04, 0.12), c["line"], report, 0.02)
-    seal = group((2.1, -0.25, -0.75))
+    face(report, (-0.3, -0.1, -0.78), c, 0.9)
+    seal = group((2.85, -0.25, -0.95))
     cyl((0, 0, 0), 0.48, 0.12, c["green"], seal, (math.pi / 2, 0, 0))
     tick((0, -0.1, 0), c["white"], seal)
     anim(seal, "scale", lambda t: (min(1, max(0.01, (t - 0.45) * 7) if t < 0.92 else (1 - t) * 12 + 0.01),) * 3)
     packets([(-0.55, -0.2, 0), (1.0, -0.2, 0)], c["accent"], 3)
+    sparkles(c, ((3.45, -0.4, 1.35, 0.32), (0.75, -0.4, 1.45, 0.22), (3.5, -0.4, -0.2, 0.2)))
 
 
 def suptulang(c):
@@ -204,6 +243,8 @@ def suptulang(c):
     tube([(0.15, 0, 0.0), (0.75, -0.1, 0.75)], 0.13, c["paper"], bowl)
     for dx in (-0.1, 0.12):
         ball((0.75 + dx, -0.1, 0.8 + abs(dx) * 0.4), 0.16, c["paper"], bowl)
+    face(bowl, (-0.05, -1.14, -0.46), c, 1.15)
+    bounce(bowl, 0.05)
     for i, x in enumerate((-0.45, -0.05)):
         s = tube([(x + 0.12 * math.sin(k * 0.8), 0, 0.2 + k * 0.11) for k in range(12)], 0.035, c["line"], None, (0, -0.2, -0.45))
         anim(s, "location", lambda t, i=i: (0.07 * math.sin(TAU * t + i * 2), -0.2, -0.45 + 0.12 * math.sin(TAU * t + i)))
@@ -215,6 +256,7 @@ def suptulang(c):
         bar = box((0, -0.13, 0.42 - i * 0.42), (1.35, 0.05, 0.26), c[col], screen, 0.05)
         anim(bar, "scale", lambda t, i=i: (0.15 + 0.85 * max(0, min(1, (t - 0.15 - i * 0.2) * 5, (1 - t) * 10)), 1, 1))  # drains at the end so the loop has no snap
     packets([(-1.8, -0.5, 0.6), (-0.6, -0.7, 1.6), (1.0, -0.7, 1.6), (1.8, -0.4, 0.8)], c["accent"], 3)
+    sparkles(c, ((3.6, -0.4, 1.25, 0.3), (1.35, -0.4, 1.9, 0.2), (-1.4, -0.4, -0.2, 0.22)))
 
 
 def nanadash(c):
@@ -235,7 +277,7 @@ def nanadash(c):
     box((-0.25, 0, 0.1), (1.45, 0.8, 1.0), c["accent"], van, 0.14)
     box((0.75, 0, -0.05), (0.6, 0.78, 0.7), c["paper"], van, 0.18)
     box((0.83, -0.4, 0.08), (0.32, 0.03, 0.26), c["screen"], van, 0.02)
-    box((-0.25, -0.41, 0.15), (0.45, 0.03, 0.45), c["amber"], van, 0.02)
+    face(van, (-0.25, -0.43, 0.16), c, 1.05)
     for x in (-0.65, 0.65):
         for y in (-0.42, 0.42):
             w = group((x, y, -0.45))
@@ -244,6 +286,7 @@ def nanadash(c):
             box((0, -0.09 if y < 0 else 0.09, 0), (0.34, 0.03, 0.07), c["paper"], w, 0)
             anim(w, "rotation_euler", lambda t: (0, TAU * 3 * t, 0))
     anim(van, "location", lambda t: (0.35 - 0.7 * math.cos(TAU * t), 0, -0.55 + 0.04 * abs(math.sin(TAU * 4 * t))))
+    sparkles(c, ((3.05, -0.4, 1.2, 0.3), (2.0, -0.4, 0.75, 0.2), (3.8, -0.4, 0.4, 0.18)))
     home = group((3.05, 0.5, -0.45))
     box((0, 0, -0.25), (1.2, 0.8, 1.1), c["panel"], home)
     tube([(-0.72, -0.45, 0.3), (0, -0.45, 0.95), (0.72, -0.45, 0.3)], 0.1, c["red"], home)
@@ -269,8 +312,12 @@ def clinic(c):
         led = ball((0.42, -0.43, 0), 0.07, c["green"], unit)
         anim(led, "scale", lambda t, i=i: (0.07 * (0.5 + 0.7 * pulse((t * 4) % 1, i / 3, 0.18)),) * 3)
         box((-0.2, -0.41, 0), (0.55, 0.02, 0.06), c["line"], unit, 0)
+    db = group((0.95, 0, -0.55))
     for i in range(3):
-        cyl((0.95, 0, -0.55 + i * 0.4), 0.55, 0.32, c["accent2"])
+        cyl((0, 0, i * 0.4), 0.55, 0.32, c["accent2"], db)
+    face(db, (0, -0.57, 0.42), c, 0.9)
+    bounce(db, 0.04)
+    sparkles(c, ((-0.95, -0.4, 1.75, 0.22), (1.35, -0.4, 1.6, 0.28), (3.85, -0.4, 1.25, 0.2)))
     plus = group((0.1, -0.2, 1.55))
     for size in ((0.8, 0.25, 0.26), (0.26, 0.25, 0.8)):
         box((0, 0, 0), size, c["red"], plus, 0.07)
@@ -288,9 +335,10 @@ def sims(c):
     for i in range(3):
         g = group()
         box((0, 0, 0), (0.75, 0.75, 0.7), c["wood"], g)
-        box((0, -0.39, 0.02), (0.4, 0.02, 0.28), c["paper"], g, 0)
+        box((0, -0.39, -0.19), (0.4, 0.02, 0.2), c["paper"], g, 0)
         for k in range(6):
-            box((-0.14 + k * 0.056, -0.41, 0.02), (0.02 + 0.012 * (k % 2), 0.01, 0.2), c["ink"], g, 0)
+            box((-0.14 + k * 0.056, -0.41, -0.19), (0.02 + 0.012 * (k % 2), 0.01, 0.14), c["ink"], g, 0)
+        face(g, (0, -0.4, 0.13), c, 0.72, blink=0.2 + i * 0.13)
         anim(g, "location", lambda t, i=i: (-3.0 + 4.2 * ((t + i / 3) % 1), 0, -0.45))
         anim(g, "scale", lambda t, i=i: (min(1, 6 * math.sin(math.pi * ((t + i / 3) % 1))),) * 3)
     for y in (-0.65, 0.65):
@@ -308,6 +356,7 @@ def sims(c):
     box((0, 0, 0.02), (0.11, 0.1, 0.3), c["amber"], warn, 0.03)
     ball((0, 0, -0.22), 0.065, c["amber"], warn)
     anim(warn, "scale", lambda t: (0.75 + 0.45 * pulse(t, 0.72, 0.1),) * 3)
+    sparkles(c, ((1.95, -0.5, 1.6, 0.24), (3.55, -0.4, 0.65, 0.2), (-2.6, -0.4, 0.9, 0.22)))
 
 
 def network(c):
@@ -315,7 +364,9 @@ def network(c):
     for x, y, z, floors in sites:
         h = 0.42 * floors
         box((x, y, z + h / 2 - 0.2), (1.25, 0.8, h), c["panel"])
-        for f in range(floors):
+        if floors == 3:
+            face(None, (x, y - 0.44, z + 0.45), c, 1.15)
+        for f in range(floors if floors < 3 else 0):
             for k in (-1, 0, 1):
                 box((x + k * 0.36, y - 0.42, z + 0.0 + f * 0.42), (0.22, 0.03, 0.18), c["accent"], None, 0.02)
         torus((x, y, z - 0.35), 0.95, 0.04, c["accent2"])
@@ -325,10 +376,11 @@ def network(c):
         tube([p, low, q], 0.028, c["line"])
         packets([p, low, q], m, 2)
         packets([q, low, p], c["accent"], 1)
+    sparkles(c, ((1.15, 0.2, 1.75, 0.28), (-1.3, 0.2, 1.3, 0.2), (3.55, -0.9, 0.35, 0.2)))
 
 
 def farmintel(c):
-    def apple(skin, spots):
+    def apple(skin, spots, sad=False):
         g = group((-2.6, 0, -0.1))
         for x in (-0.18, 0.18):
             ball((x, 0, 0), 0.75, skin, g, (0.95, 0.95, 1.05))
@@ -336,10 +388,11 @@ def farmintel(c):
         ball((0.38, 0, 0.98), 0.2, c["green"], g, (1.4, 0.4, 0.65))
         for x, z, r in spots:
             ball((x, -0.7, z), r, c["rot"], g, (1, 0.35, 0.8))
+        face(g, (0, -0.75, 0.02), c, 1.05, sad)
         return g
 
     fresh = apple(c["red"], ())
-    bad = apple(c["bruise"], ((-0.3, 0.2, 0.2), (0.35, -0.15, 0.25), (0.05, -0.45, 0.13), (0.3, 0.38, 0.09)))
+    bad = apple(c["bruise"], ((-0.52, -0.2, 0.17), (0.42, -0.34, 0.2), (0.0, -0.52, 0.11), (0.34, 0.45, 0.1)), sad=True)
     # first half of the loop: healthy fruit and a tick; second half: rotten fruit and a cross
     size = lambda on: max(0.001, min(1, on * 5))
     first = lambda t: size(min(t, 0.5 - t) + 0.05) if t < 0.55 else (size(t - 0.95) if t > 0.95 else 0.001)
@@ -362,14 +415,14 @@ def farmintel(c):
         m = mark((0, -0.14, 0), c["white"], g)
         m.scale = (1.5, 1.5, 1.5)
         anim(g, "scale", lambda t, fn=fn: (fn(t),) * 3)
+    sparkles(c, ((3.6, -0.4, 0.85, 0.28), (2.0, -0.4, 0.95, 0.2), (-3.55, -0.4, 0.85, 0.22)), at=0.3)
 
 
 def events(c):
     ticket = group()
     box((0, 0, 0), (2.3, 0.14, 1.25), c["amber"], ticket, 0.1)
     box((0.55, -0.09, 0), (0.05, 0.02, 1.05), c["paper"], ticket, 0)
-    for i, w in enumerate((1.0, 0.75, 0.9)):
-        box((-0.45 - (1.0 - w) / 2, -0.09, 0.28 - i * 0.28), (w, 0.02, 0.11), c["ink"], ticket, 0.02)
+    face(ticket, (-0.38, -0.1, 0.02), c, 1.25)
     ball((0.86, -0.09, 0), 0.17, c["red"], ticket, (1, 0.2, 1))
     anim(ticket, "location", lambda t: (-2.2, -0.2, 0.15 + 0.2 * math.sin(TAU * t)))
     anim(ticket, "rotation_euler", lambda t: (0, -0.12 + 0.08 * math.sin(TAU * t), 0.45 * math.sin(TAU * t)))
@@ -380,6 +433,7 @@ def events(c):
         anim(bar, "scale", lambda t, level=level: (1, 1, level(t)))
         anim(bar, "location", lambda t, i=i, level=level: (0.85 + i * 0.72, 0, -1.24 + level(t) / 2))
     packets([(-1.0, -0.3, 0.2), (0.0, -0.5, 1.1), (0.9, -0.3, 0.6)], c["green"], 3, 0.13)
+    sparkles(c, ((3.65, -0.4, 1.55, 0.3), (1.35, -0.4, 1.1, 0.2), (-3.55, -0.4, 1.05, 0.22)))
 
 
 SCENES = dict(ipetro=ipetro, suptulang=suptulang, nanadash=nanadash, clinic=clinic, sims=sims, network=network,
@@ -395,6 +449,7 @@ def build(name, dark):
         paper="#dbe3f0" if dark else "#c3cede", white="#ffffff", road="#475569", soup="#c2560c", bruise="#a16207",
         rot="#3f2a14", amber="#f59e0b", red="#ef4444", green="#22c55e", accent2="#6d7cff").items()}
     c["screen"] = mat("#0d1424", rough=0.15)
+    c["spark"] = mat("#ffc53d" if dark else "#e8930c", 0.9 if dark else 0.2)
     c["accent"] = mat("#00d4a8" if dark else "#009d7c", 0.5 if dark else 0.15)
     SCENES[name](c)
 

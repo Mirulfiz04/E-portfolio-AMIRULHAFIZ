@@ -468,14 +468,14 @@ const list = $("#projectList");
 // Rendered in Blender (assets/motion/src/projects3d.py; MEDS reuses emotion3d.py). Reduced motion and data saver keep the still.
 const scenes = {
   meds: "a phone scanning a face, with a heart and the seven emotions around it",
-  ipetro: "a photo of a cracked pipe under a magnifier, turning into an approved report",
-  suptulang: "a table QR code, a bowl of sup tulang and a kitchen screen filling with the order",
-  nanadash: "items dropping into a phone cart and a delivery van on its way to a house",
+  ipetro: "a photo of a cracked pipe under a magnifier, turning into a smiling report with an approval tick",
+  suptulang: "a table QR code, a smiling bowl of sup tulang and a kitchen screen filling with the order",
+  nanadash: "items dropping into a phone cart and a smiling delivery van on its way to a house",
   clinic: "a patient app and a doctor app exchanging a booking through a server and database",
   sims: "barcoded boxes passing a scanner while stock bars fall and a low-stock warning flashes",
   network: "a head office and two branches exchanging data packets",
-  farmintel: "fresh and rotten fruit passing through a neural network to a tick or a cross",
-  events: "a ticket and a sales chart that grows"
+  farmintel: "happy fresh and sad rotten fruit passing through a neural network to a tick or a cross",
+  events: "a smiling ticket and a sales chart that grows"
 };
 const poster = (id, t) => `assets/motion/d3-${id}-poster-${t}.jpg`;
 const vizOk = !reduceMotion && navigator.connection?.saveData !== true;
