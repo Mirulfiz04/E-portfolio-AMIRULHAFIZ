@@ -486,7 +486,7 @@ const scene3d = {
   ipetro: "a photo of a cracked pipe under a magnifier, turning into an approved report",
   suptulang: "a table QR code, a bowl of sup tulang and a kitchen screen filling with the order",
   nanadash: "items dropping into a phone cart and a delivery van on its way to a house",
-  clinic: "a patient phone and a doctor phone exchanging a booking through a server and database",
+  clinic: "a patient app and a doctor app exchanging a booking through a server and database",
   sims: "barcoded boxes passing a scanner while stock bars fall and a low-stock warning flashes",
   network: "a head office and two branches exchanging data packets",
   farmintel: "fresh and rotten fruit passing through a neural network to a tick or a cross",

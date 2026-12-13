@@ -213,7 +213,7 @@ def suptulang(c):
     box((0, 0, -1.05), (0.18, 0.16, 0.45), c["metal"], screen)
     for i, col in enumerate(("amber", "accent", "green")):
         bar = box((0, -0.13, 0.42 - i * 0.42), (1.35, 0.05, 0.26), c[col], screen, 0.05)
-        anim(bar, "scale", lambda t, i=i: (min(1.0, 0.15 + max(0, (t - 0.15 - i * 0.2) * 5)), 1, 1))
+        anim(bar, "scale", lambda t, i=i: (0.15 + 0.85 * max(0, min(1, (t - 0.15 - i * 0.2) * 5, (1 - t) * 10)), 1, 1))  # drains at the end so the loop has no snap
     packets([(-1.8, -0.5, 0.6), (-0.6, -0.7, 1.6), (1.0, -0.7, 1.6), (1.8, -0.4, 0.8)], c["accent"], 3)
 
 
@@ -252,10 +252,15 @@ def nanadash(c):
 
 def clinic(c):
     for x, name in ((-2.9, "patient"), (2.9, "doctor")):
-        p = phone((x, 0, -0.1), c)
+        p = group((x, 0, 0))  # desktop clients (Java Swing), so monitors rather than phones
+        box((0, 0, 0), (1.75, 0.16, 1.4), c["body"], p, 0.1)
+        box((0, -0.09, 0), (1.55, 0.02, 1.2), c["screen"], p, 0.03)
+        box((0, -0.11, 0.48), (1.55, 0.02, 0.18), c["panel"], p, 0.02)  # window title bar
+        box((0, 0, -0.9), (0.2, 0.14, 0.45), c["metal"], p)
+        box((0, 0, -1.15), (0.9, 0.5, 0.1), c["metal"], p, 0.04)
         for i in range(3):
-            box((0, -0.12, 0.5 - i * 0.42), (0.8, 0.03, 0.28), c["line"], p, 0.04)
-        slot = box((0, -0.14, 0.08), (0.8, 0.04, 0.28), c["accent"], p, 0.04)
+            box((0, -0.12, 0.17 - i * 0.29), (1.15, 0.03, 0.19), c["line"], p, 0.03)
+        slot = box((0, -0.14, -0.12), (1.15, 0.04, 0.19), c["accent"], p, 0.03)
         at = 0.05 if name == "patient" else 0.75
         anim(slot, "scale", lambda t, at=at: (1 + 0.14 * pulse(t, at), 1, 1 + 0.3 * pulse(t, at)))
     for i in range(3):
