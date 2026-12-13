@@ -34,17 +34,6 @@ def mat(name, color, rough=0.35, metal=0.0, glow=0.0):
     return m
 
 
-def box(size, loc, m, bevel=0.04):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
-    o = bpy.context.object
-    o.scale = size
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    b = o.modifiers.new("bevel", "BEVEL")
-    b.width, b.segments = bevel, 3
-    o.data.materials.append(m)
-    return o
-
-
 def heart(m):
     """A round 3D heart: a sphere pushed into the heart outline."""
     bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=64, radius=1)

@@ -51,7 +51,7 @@
     if (reduce) return;
     if (!v.dataset.loaded) { v.dataset.loaded = "1"; v.src = url(v); }
     play(v);
-  }), { rootMargin: "100px" });
+  }), { rootMargin: "0px" });
   document.addEventListener("visibilitychange", () => { vids.forEach((v) => (document.hidden ? v.pause() : play(v))); adSync(); });
 
   // the MEDS ad (video.ad, has its own controls): plays muted while half of it is on screen, once through.

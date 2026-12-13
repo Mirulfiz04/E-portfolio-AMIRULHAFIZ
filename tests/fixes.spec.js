@@ -198,12 +198,36 @@ test.describe("Typing headline (B-13)", () => {
   });
 });
 
-test("the 3D emotion loop has all four files and is described as an illustration", async ({ page, request }) => {
+for (const [name, word] of [["sensor", "ESP32"], ["emotion", "Emotion detection"]]) {
+  test(`the 3D ${name} loop has its four files and an honest caption`, async ({ page, request }) => {
+    await page.goto("/");
+    const caption = page.locator(`figure:has(video[data-motion="${name}"]) figcaption`);
+    await expect(caption).toContainText(word);
+    await expect(caption).toContainText("illustration");
+    for (const theme of ["dark", "light"]) {
+      for (const f of [`${name}-${theme}.mp4`, `${name}-poster-${theme}.png`]) expect((await request.get(`/assets/motion/${f}`)).status(), f).toBe(200);
+    }
+  });
+
+  test(`reduced motion shows only the still of the 3D ${name} loop`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const video = page.locator(`video[data-motion="${name}"]`);
+    await video.scrollIntoViewIfNeeded();
+    await expect(video).toHaveAttribute("poster", new RegExp(`${name}-poster-(dark|light)\\.png`));
+    await expect(video).not.toHaveAttribute("src", /./);
+  });
+}
+
+test("on a phone only the 3D loop that is on screen plays", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  const figure = page.locator('figure:has(video[data-motion="emotion"])');
-  await expect(figure.locator("figcaption")).toContainText("illustration");
-  await expect(figure.locator("figcaption")).not.toContainText("ESP32");
-  for (const t of ["dark", "light"]) {
-    for (const f of [`emotion-${t}.mp4`, `emotion-poster-${t}.png`]) expect((await request.get(`/assets/motion/${f}`)).status(), f).toBe(200);
-  }
+  const sensor = page.locator('video[data-motion="sensor"]'), emotion = page.locator('video[data-motion="emotion"]');
+  // data-on is set by loops.js while a loop is on screen, and only then may it play
+  await sensor.evaluate((v) => v.scrollIntoView({ block: "end", behavior: "instant" }));
+  await expect(sensor).toHaveAttribute("data-on", "1");
+  await expect(emotion).not.toHaveAttribute("data-on", "1");
+  await emotion.evaluate((v) => v.scrollIntoView({ block: "start", behavior: "instant" }));
+  await expect(emotion).toHaveAttribute("data-on", "1");
+  await expect(sensor).not.toHaveAttribute("data-on", "1");
 });
