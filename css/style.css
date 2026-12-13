@@ -715,6 +715,7 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
 .flow-pair .flow { margin: 0; }
 @media (max-width: 760px) { .flow-pair { grid-template-columns: 1fr; gap: 24px; } }
 .flow .ad { border-radius: var(--radius); background: #100f17; } /* the ad's own background, shown before the poster loads */
+.m-3d { background: var(--bg-2); isolation: isolate; } /* iOS Safari only blends the popup's loop with a backdrop inside its own frame */
 @media (prefers-reduced-motion: reduce) { .hero-bg { display: none; } }
 
 /* ===== Entrance (js/intro.js) and section sweep (js/motion.js) ===== */
