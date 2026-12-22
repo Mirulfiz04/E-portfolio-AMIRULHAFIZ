@@ -226,16 +226,14 @@ kbd { font: 600 0.75rem var(--mono); padding: 1px 6px; border: 1px solid var(--b
 .p-card.featured { grid-column: span 2; }
 .p-card:hover, .p-card:focus-within { transform: translateY(-6px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); box-shadow: var(--shadow); }
 .p-card[hidden] { display: none; }
-.p-cover { position: relative; aspect-ratio: 16 / 8; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 35%, var(--bg-2)), color-mix(in srgb, var(--accent-2) 40%, var(--bg-2))); }
+.p-cover { position: relative; aspect-ratio: 16 / 8; overflow: hidden; background: var(--bg-2); isolation: isolate; } /* the art blends onto this; iOS Safari needs it in the same frame */
 .p-card.featured .p-cover { aspect-ratio: 16 / 5.6; }
-.p-cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.7s var(--ease); }
+.p-cover img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 0.7s var(--ease); } /* contain: no part of a scene is cropped, and the black/white edges blend away */
 .p-card:hover .p-cover img { transform: scale(1.06); }
-.p-cover img[src$=".png"] { object-fit: contain; object-position: center; padding: 0 16px; box-sizing: border-box; } /* wide transparent logo-style cover */
 .more-lessons { display: none; }
-.p-cover .emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; }
 .p-award { position: absolute; top: 12px; left: 12px; padding: 4px 10px; font: 600 0.72rem var(--mono); background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 999px; }
 .p-body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
-.p-body p { color: var(--muted); }
+.p-body p, .p-body .tags li { color: color-mix(in srgb, var(--muted) 55%, var(--text)); } /* plain --muted read as faint on a phone */
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: auto 0 14px; padding: 0; list-style: none; }
 .tags li { font: 0.75rem var(--mono); padding: 3px 9px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
 .p-more { align-self: flex-start; font: 600 0.9rem var(--font); color: var(--accent); background: none; border: 0; padding: 6px 0; cursor: pointer; }
@@ -316,7 +314,7 @@ dialog, #palList, .term-out { overscroll-behavior: contain; } /* scrolling insid
    is what the black/white video blends onto, so the photo underneath never shows through. */
 .p-viz { position: absolute; inset: 0; z-index: 1; background: var(--bg-2); opacity: 0; transition: opacity 0.35s var(--ease); pointer-events: none; }
 .p-viz.on { opacity: 1; }
-.p-viz video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.p-viz video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .p-viz .viz-pause { position: absolute; right: 8px; bottom: 8px; min-height: 30px; padding: 2px 12px; pointer-events: auto; }
 .p-cover .p-award { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .p-viz { display: none; } }
@@ -336,6 +334,18 @@ dialog[open]::backdrop { opacity: 1; }
 .modal .close { position: absolute; top: 12px; right: 12px; z-index: 2; background: var(--bg); }
 .modal .p-cover { aspect-ratio: 16 / 7; }
 .m-body { padding: 24px 28px 28px; }
+.m-note { margin: 0; padding: 6px 28px 0; font-size: 0.8rem; }
+.m-shot img { display: block; width: 100%; height: auto; border-radius: 12px; }
+/* "Try how it works" (js/demos.js) */
+.demo-tag { margin: 0 0 10px; font-size: 0.85rem; color: var(--muted); }
+.demo-screen { min-height: 190px; padding: 16px; text-align: center; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); overflow-wrap: anywhere; }
+.demo-screen p { margin: 4px 0; }
+.demo-screen small { display: block; font: 0.75rem var(--mono); color: var(--muted); }
+.demo-art { font-size: 2.2rem; line-height: 1.3; animation: demo-pop 0.45s var(--ease); }
+.demo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 20px; }
+@keyframes demo-pop { from { transform: scale(0.6) rotate(-6deg); } }
+html.paused .demo-art { animation: none; }
+@media (prefers-reduced-motion: reduce) { .demo-art { animation: none; } }
 .m-body ul.points { padding-left: 1.2em; color: var(--muted); }
 .m-body ul.points li { margin-bottom: 6px; }
 .m-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
@@ -715,7 +725,6 @@ code { font: 0.85em var(--mono); padding: 1px 6px; border-radius: 6px; backgroun
 .flow-pair .flow { margin: 0; }
 @media (max-width: 760px) { .flow-pair { grid-template-columns: 1fr; gap: 24px; } }
 .flow .ad { border-radius: var(--radius); background: #100f17; } /* the ad's own background, shown before the poster loads */
-.m-3d { background: var(--bg-2); isolation: isolate; } /* iOS Safari only blends the popup's loop with a backdrop inside its own frame */
 @media (prefers-reduced-motion: reduce) { .hero-bg { display: none; } }
 
 /* ===== Entrance (js/intro.js) and section sweep (js/motion.js) ===== */

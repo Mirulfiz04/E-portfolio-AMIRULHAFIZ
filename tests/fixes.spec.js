@@ -219,57 +219,115 @@ for (const [name, word] of [["sensor", "ESP32"], ["emotion", "Emotion detection"
   });
 }
 
-const PROJECTS_3D = ["ipetro", "suptulang", "nanadash", "clinic", "sims", "network", "farmintel", "events"];
-const openDetails = async (page, id) => {
-  await page.locator(`.p-more[data-open-project="${id}"]`).click();
-  return page.locator("#mBody .m-3d video");
-};
+const PROJECTS = ["meds", "ipetro", "suptulang", "nanadash", "clinic", "sims", "network", "farmintel", "events"];
+const openDetails = (page, id) => page.locator(`.p-more[data-open-project="${id}"]`).click();
 
-test("every project but MEDS has a 3D loop with its four files", async ({ page, request }) => {
+test("every project has a 3D cover and loop in both themes, on a backdrop iOS Safari can blend with", async ({ page, request }) => {
   await page.goto("/");
-  for (const id of PROJECTS_3D) {
+  for (const id of PROJECTS) {
     for (const theme of ["dark", "light"]) {
       for (const f of [`d3-${id}-${theme}.mp4`, `d3-${id}-poster-${theme}.jpg`]) expect((await request.get(`/assets/motion/${f}`)).status(), f).toBe(200);
     }
+    await expect(page.locator(`.p-card img[data-art="${id}"]`)).toHaveAttribute("src", new RegExp(`d3-${id}-poster-(dark|light)\\.jpg`));
+  }
+  const cover = page.locator(".p-card .p-cover").first();
+  await expect(cover).toHaveCSS("isolation", "isolate");
+  await expect(cover).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});
+
+test("the card stills follow the theme button", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const still = page.locator('.p-card img[data-art="sims"]');
+  await expect(still).toHaveAttribute("src", /poster-dark/);
+  await page.locator("#themeBtn").click();
+  await expect(still).toHaveAttribute("src", /poster-light/);
+  await expect(still).toHaveAttribute("data-mv", "light");
+});
+
+test("a popup's loop can be paused", async ({ page }) => {
+  await page.goto("/");
+  await openDetails(page, "events");
+  const video = page.locator("#mBody .p-viz video");
+  await expect(video).toHaveAttribute("src", /d3-events-(dark|light)\.mp4/);
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(false);
+  await page.locator("#mBody .viz-pause").click();
+  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(true);
+});
+
+test("reduced motion shows only the stills", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await openDetails(page, "sims");
+  await expect(page.locator("#mBody img[data-art]")).toBeVisible();
+  await expect(page.locator(".p-viz")).toHaveCount(0);
+});
+
+test("every demo is labelled, and each button leads to a step that exists", async ({ page }) => {
+  await page.goto("/");
+  const problems = await page.evaluate((ids) => ids.flatMap((id) => {
+    const nodes = DEMOS[id]; // eslint-disable-line no-undef
+    if (!nodes) return [`${id}: no demo`];
+    const seen = new Set(["start"]);
+    for (const key of seen) for (const [, to] of nodes[key]?.[3] ?? []) seen.add(to);
+    return [...[...seen].filter((k) => !nodes[k]).map((k) => `${id}: missing ${k}`), ...Object.keys(nodes).filter((k) => !seen.has(k)).map((k) => `${id}: unreachable ${k}`)];
+  }), PROJECTS);
+  expect(problems).toEqual([]);
+  for (const id of PROJECTS) {
     await openDetails(page, id);
-    await expect(page.locator("#mBody .m-3d figcaption")).toContainText("illustration");
-    // iOS Safari shows a black box unless the loop's own frame has the popup's background to blend with
-    const modalBg = await page.locator("#projectModal").evaluate((el) => getComputedStyle(el).backgroundColor);
-    await expect(page.locator("#mBody .m-3d")).toHaveCSS("background-color", modalBg);
-    await expect(page.locator("#mBody .m-3d")).toHaveCSS("isolation", "isolate");
+    await expect(page.locator("#mBody .demo-tag")).toContainText(/simulated data/);
+    expect(await page.locator("#projectModal").evaluate((m) => m.scrollWidth - m.clientWidth), id).toBe(0);
     await page.locator("#projectModal .close").click();
   }
 });
 
-test("a popup's 3D loop loads when scrolled to and can be paused", async ({ page }) => {
+test("a demo steps forward and back by keyboard, keeps focus, and fits the screen", async ({ page }) => {
   await page.goto("/");
-  const video = await openDetails(page, "events");
-  await video.scrollIntoViewIfNeeded();
-  await expect(video).toHaveAttribute("src", /d3-events-(dark|light)\.mp4/);
-  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(false);
-  await page.locator("#mBody .m-3d button").click();
-  await expect.poll(() => video.evaluate((v) => v.paused)).toBe(true);
+  await openDetails(page, "ipetro");
+  const step = page.locator("#mBody .demo-step"), press = async (name) => {
+    await page.locator("#mBody .demo-actions").getByRole("button", { name }).focus();
+    await page.keyboard.press("Enter");
+  };
+  await press("Upload sample photo");
+  await press("Mark the crack");
+  await expect(step).toContainText("Draft");
+  await expect(page.locator("#mBody .demo-actions button").first()).toBeFocused();
+  await press("Submit for review");
+  await press("Approve as reviewer");
+  await expect(step).toContainText("Approved");
+  await press("← Back");
+  await expect(step).toContainText("Submitted");
+  await press("Start over");
+  await expect(step).toContainText("Step 1");
+  expect(await page.locator("#projectModal").evaluate((m) => m.scrollWidth - m.clientWidth)).toBe(0);
 });
 
-test("reduced motion shows only the still of a popup's 3D loop", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("demo pictures are not frozen mid-pop while animations are paused", async ({ page }) => {
   await page.goto("/");
-  const video = await openDetails(page, "sims");
-  await video.scrollIntoViewIfNeeded();
-  await expect(video).toHaveAttribute("poster", /d3-sims-poster-(dark|light)\.jpg/);
-  await expect(video).not.toHaveAttribute("src", /./);
-  await expect(page.locator("#mBody .m-3d button")).toBeHidden();
+  await page.evaluate(() => document.documentElement.classList.add("paused"));
+  await openDetails(page, "sims");
+  await expect(page.locator("#mBody .demo-art")).toHaveCSS("animation-name", "none");
 });
 
-test("on a phone only the 3D loop that is on screen plays", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+test("project card text is readable in the light theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/");
-  const sensor = page.locator('video[data-motion="sensor"]'), emotion = page.locator('video[data-motion="emotion"]');
-  // data-on is set by loops.js while a loop is on screen, and only then may it play
-  await sensor.evaluate((v) => v.scrollIntoView({ block: "end", behavior: "instant" }));
-  await expect(sensor).toHaveAttribute("data-on", "1");
-  await expect(emotion).not.toHaveAttribute("data-on", "1");
-  await emotion.evaluate((v) => v.scrollIntoView({ block: "start", behavior: "instant" }));
-  await expect(emotion).toHaveAttribute("data-on", "1");
-  await expect(sensor).not.toHaveAttribute("data-on", "1");
+  const worst = await page.evaluate(() => {
+    const rgba = (c) => { // computed colours come back as rgb() or color(srgb ...)
+      const n = c.match(/[\d.]+/g).map(Number), k = c.startsWith("color(") ? 255 : 1;
+      return [n[0] * k, n[1] * k, n[2] * k, n[3] ?? 1];
+    };
+    const over = (top, under) => under.map((u, i) => top[i] * top[3] + u * (1 - top[3]));
+    const lum = (c) => c.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    return Math.min(...[...document.querySelectorAll(".p-body p:not(.p-lesson), .p-body .tags li")].map((el) => {
+      const chain = [];
+      for (let e = el; e; e = e.parentElement) chain.unshift(e);
+      const opacity = chain.reduce((o, e) => o * getComputedStyle(e).opacity, 1);
+      const bg = chain.reduce((b, e) => over(rgba(getComputedStyle(e).backgroundColor), b), [255, 255, 255]);
+      const fg = rgba(getComputedStyle(el).color);
+      const [hi, lo] = [lum(over([...fg.slice(0, 3), fg[3] * opacity], bg)), lum(bg)].sort((a, b) => b - a);
+      return (hi + 0.05) / (lo + 0.05);
+    }));
+  });
+  expect(worst).toBeGreaterThanOrEqual(4.5);
 });
