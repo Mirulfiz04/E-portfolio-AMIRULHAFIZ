@@ -737,7 +737,7 @@ ai/iot     TensorFlow/Keras · OpenCV · ESP32 · micro:bit · HuskyLens
 tools      Git · GitHub · Figma`,
   lessons: () => projects.map((p) => `<span class="c">${p.title.split(":")[0]}</span>\n${p.lessons.map((l) => `  · ${l.t}`).join("\n")}`).join("\n"),
   education: () => `BCS (Software Development), UTeM ......... 2023 – now   CGPA 3.62
-Matriculation, KMKPh ..................... 2022 – 2023  CGPA 3.89
+Matriculation, KMKPh ..................... 2022 – 2023  CGPA 3.79
 SPM ...................................... 2021         5A 3B 1C`,
   contact: () => `email     <a href="mailto:amirul.hafiz73@gmail.com">amirul.hafiz73@gmail.com</a>
 github    <a href="https://github.com/Mirulfiz04" target="_blank" rel="noopener">github.com/Mirulfiz04</a>
